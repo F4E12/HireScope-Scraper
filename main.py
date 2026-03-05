@@ -1,10 +1,10 @@
 from scraper.glints import scrape_glints
 from scraper.glints_detail import scrape_glints_detail
+import json
 
-jobs = scrape_glints("software engineer")
+data = scrape_glints(keyword="Data Analyst", max_jobs=3)
 
-for job in jobs[:5]:
-    detail = scrape_glints_detail(job["link"])
-    job.update(detail)
+with open("glints_results.json", "w", encoding="utf-8") as f:
+    json.dump(data, f, indent=4, ensure_ascii=False)
 
-print(jobs)
+print("\nSelesai! Data disimpan di 'glints_results.json'")
