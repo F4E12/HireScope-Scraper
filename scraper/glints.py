@@ -1,109 +1,101 @@
 import random
 import time
-import json
-from playwright.sync_api import sync_playwright
 
-
-def human_delay(min_sec=3, max_sec=7):
+def human_delay(min_sec=3, max_sec=6):
+    """Memberikan jeda acak agar tidak terdeteksi sebagai bot."""
     delay = random.uniform(min_sec, max_sec)
-    print(f"--- Menunggu {delay:.2f} detik ---")
     time.sleep(delay)
 
-
-def scrape_glints(keyword="software engineer", max_jobs=5):
+def scrape_glints(page, keyword="software engineer", max_jobs=5):
     all_results = []
+    base_url = "https://glints.com"
+    search_url = f"{base_url}/id/opportunities/jobs/explore?keyword={keyword}"
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(
-            headless=False,
-            args=["--disable-blink-features=AutomationControlled"]
-        )
-
-        context = browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
-        )
-
-        page = context.new_page()
-
-        search_url = f"https://glints.com/id/opportunities/jobs/explore?keyword={keyword}"
-
-        print(f"Mencari: {keyword}")
+    print(f"[*] Membuka halaman pencarian: {keyword}")
+    
+    try:
         page.goto(search_url, wait_until="networkidle")
+        
+        # Tunggu daftar job muncul
+        page.wait_for_selector("h2 a", timeout=15000)
+        
+        job_links = page.locator("h2 a").all()
+        job_urls = []
+        for link in job_links:
+            href = link.get_attribute("href")
+            if href and "/opportunities/jobs/" in href:
+                full_url = href if href.startswith("http") else f"{base_url}{href}"
+                job_urls.append(full_url)
 
-        page.wait_for_selector("h2 a")
-
-        job_elements = page.query_selector_all("h2 a")
-        job_urls = [
-            f"https://glints.com{el.get_attribute('href')}"
-            for el in job_elements
-            if el.get_attribute("href")
-        ]
-
-        print(f"Ditemukan {len(job_urls)} jobs")
+        print(f"[+] Ditemukan {len(job_urls)} lowongan. Mulai ekstraksi detail...")
 
         for i, url in enumerate(job_urls[:max_jobs]):
+            print(f"\n[{i+1}/{max_jobs}] Scraping: {url}")
+            
+            try:
+                page.goto(url, wait_until="domcontentloaded")
+                
+                # Beri waktu ekstra agar konten dinamis (React) selesai render
+                page.wait_for_timeout(3000) 
 
-            print(f"\n[{i+1}/{max_jobs}] Scraping {url}")
+                # 1. JUDUL & PERUSAHAAN
+                title = page.locator("h1").first.inner_text() if page.locator("h1").count() > 0 else "N/A"
+                
+                company = "N/A"
+                company_link = page.locator("a[href*='/companies/']").first
+                if company_link.count() > 0:
+                    company = company_link.inner_text()
 
-            page.goto(url, wait_until="domcontentloaded")
+                # 2. LOKASI (Mencari di area Overview/Summary)
+                location = "N/A"
+                # Cari div yang class-nya mengandung 'JobOverView' atau 'JobSummary'
+                overview_items = page.locator("div[class*='JobOverView'], div[class*='JobSummary']").locator("p, span").all_inner_texts()
+                for text in overview_items:
+                    if any(keyword in text for keyword in ["Jakarta", "Indonesia", "Remote", "Tangerang", "Office", "Kantor", "Banten", "Jawa"]):
+                        location = text.strip()
+                        break
 
+                # 3. SKILLS (Berdasarkan HTML yang kamu berikan)
+                skills = []
+                # Cari judul 'Skills', lalu naik ke container-nya, lalu ambil semua teks p di dalamnya
+                skill_heading = page.locator("h2:has-text('Skills')").first
+                if skill_heading.count() > 0:
+                    # Ambil semua tag p yang class-nya mengandung 'Skillssc__TagName'
+                    skill_elements = page.locator("p[class*='Skillssc__TagName']").all_inner_texts()
+                    skills = [s.strip() for s in skill_elements if s.strip()]
 
-            title = "N/A"
-            if page.locator("h1").count() > 0:
-                title = page.locator("h1").first.inner_text()
+                # 4. REQUIREMENTS (Persyaratan)
+                requirements = []
+                req_heading = page.locator("h2:has-text('Persyaratan'), h2:has-text('Requirements')").first
+                if req_heading.count() > 0:
+                    # Cari elemen pembungkus (ancestor div) yang mengurusi Requirements
+                    req_container = req_heading.locator("xpath=./ancestor::div[contains(@class, 'JobRequirementsContainer')]")
+                    # Ambil semua teks dari wrapper konten tag
+                    req_elements = req_container.locator("div[class*='TagContentWrapper']").all_inner_texts()
+                    requirements = [r.strip() for r in req_elements if r.strip()]
 
-            company = "N/A"
-            company_locator = page.locator("a[href*='/companies/']")
-            if company_locator.count() > 0:
-                company = company_locator.first.inner_text()
+                # 5. DATA AGGREGATION
+                job_data = {
+                    "title": title,
+                    "company": company,
+                    "location": location,
+                    "skills": list(set(skills)), # Hapus duplikat
+                    "requirements": list(set(requirements)),
+                    "link": url,
+                    "scraped_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                }
+                
+                print(f"    Berhasil: {title} @ {company}")
+                all_results.append(job_data)
 
-            location = "N/A"
+                # Delay antar job detail (Rate Limiting)
+                human_delay()
 
-            overview_items = page.locator("div[class*='JobOverView'] p")
+            except Exception as e:
+                print(f"    [!] Error pada detail job: {e}")
+                continue
 
-            for j in range(overview_items.count()):
-                text = overview_items.nth(j).inner_text()
-
-                if "Indonesia" in text or "Jakarta" in text or "Remote" in text:
-                    location = text
-                    break
-
-            skills = []
-
-            skill_tags = page.locator("p.Skillssc__TagName-sc-1h7ic4i-8")
-
-            for j in range(skill_tags.count()):
-                skill = skill_tags.nth(j).inner_text().strip()
-                if skill:
-                    skills.append(skill)
-
-            requirements = []
-
-            req_tags = page.locator(
-                "div.JobRequirementssc__TagsWrapper-sc-15g5po6-2 div.TagStyle__TagContentWrapper-sc-r1wv7a-1"
-            )
-
-            for j in range(req_tags.count()):
-                req = req_tags.nth(j).inner_text().strip()
-                if req:
-                    requirements.append(req)
-
-            job_data = {
-                "title": title,
-                "company": company,
-                "location": location,
-                "skills": skills,
-                "requirements": requirements,
-                "link": url,
-                "scraped_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-            }
-
-            print(job_data)
-
-            all_results.append(job_data)
-
-            human_delay(4, 8)
-
-        browser.close()
+    except Exception as e:
+        print(f"[!] Gagal memuat halaman pencarian: {e}")
 
     return all_results
