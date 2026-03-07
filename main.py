@@ -1,10 +1,34 @@
-from scraper.glints import scrape_glints
-from scraper.glints_detail import scrape_glints_detail
 import json
 
-data = scrape_glints(keyword="Data Analyst", max_jobs=3)
+from core.browser import start_browser
+from scraper.glints import scrape_glints
+from scraper.techinasia import scrape_techinasia_sitemap
+import time
 
-with open("glints_results.json", "w", encoding="utf-8") as f:
-    json.dump(data, f, indent=4, ensure_ascii=False)
+def run():
+    p, browser, page = start_browser()
+    all_jobs = []
 
-print("\nSelesai! Data disimpan di 'glints_results.json'")
+    # Scraping dari Glints
+    print("--- Scraping Glints ---")
+    jobs_glints = scrape_glints(page, "Data Analyst", max_jobs=3)
+    all_jobs.extend(jobs_glints)
+
+    # Beri jeda antar platform agar tidak dianggap spamming dari satu IP
+    print("\n--- Switch Platform Delay ---")
+    time.sleep(10)
+
+    # Scraping dari Tech in Asia
+    print("--- Scraping Tech in Asia ---")
+    jobs_tia = scrape_techinasia(page, "Data Analyst", max_jobs=3)
+    all_jobs.extend(jobs_tia)
+
+    browser.close()
+    p.stop()
+
+    # Simpan hasil gabungan
+    with open("data/jobs_combined.json", "w", encoding="utf-8") as f:
+        json.dump(all_jobs, f, indent=2, ensure_ascii=False)
+
+if __name__ == "__main__":
+    run()
