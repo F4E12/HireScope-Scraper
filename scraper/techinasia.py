@@ -1,104 +1,118 @@
+import requests
+import xml.etree.ElementTree as ET
 import random
 import time
 
-def human_delay(min_sec=4, max_sec=8):
-    """TIA lebih ketat soal rate limiting, jadi kita beri jeda lebih lama."""
-    delay = random.uniform(min_sec, max_sec)
-    time.sleep(delay)
+def get_job_urls_from_tia(limit=15):
+    """Mengambil link dari banyak sub-sitemap (jobs-00, jobs-01, dst)"""
+    index_url = "https://www.techinasia.com/sitemaps/jobs/sitemap.xml"
+    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
+    ns = {'ns': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
 
-def scrape_techinasia(page, keyword="data analyst", max_jobs=5):
-    all_results = []
-    base_url = "https://www.techinasia.com"
-    # TIA menggunakan query q untuk keyword
-    search_url = f"{base_url}/jobs/search?q={keyword.replace(' ', '%20')}"
-
-    print(f"[*] Membuka Tech in Asia: {keyword}")
+    all_job_links = []
     
     try:
-        page.goto(search_url, wait_until="networkidle")
+        print(f"[*] Membaca Sitemap Index: {index_url}")
+        res_index = requests.get(index_url, headers=headers)
+        root_index = ET.fromstring(res_index.content)
         
-        # Tunggu artikel/card lowongan muncul
-        # TIA sering menggunakan class 'item' atau 'job-card'
-        page.wait_for_selector("article", timeout=15000)
+        sub_sitemaps = [loc.text for loc in root_index.findall('.//ns:loc', ns)]
         
-        # Mengambil link job dari card
-        job_links = page.locator("article a[href*='/jobs/']").all()
-        job_urls = []
-        for link in job_links:
-            href = link.get_attribute("href")
-            if href and "/jobs/" in href and not any(x in href for x in ["search", "collection"]):
-                full_url = href if href.startswith("http") else f"{base_url}{href}"
-                if full_url not in job_urls:
-                    job_urls.append(full_url)
+        if not sub_sitemaps:
+            print("[!] Tidak ditemukan sub-sitemap.")
+            return []
 
-        print(f"[+] Ditemukan {len(job_urls)} lowongan di Tech in Asia.")
+        print(f"[*] Ditemukan {len(sub_sitemaps)} file sub-sitemap. Mengumpulkan link...")
 
-        for i, url in enumerate(job_urls[:max_jobs]):
-            print(f"\n[{i+1}/{max_jobs}] TIA Scraping: {url}")
-            
-            try:
-                page.goto(url, wait_until="domcontentloaded")
-                page.wait_for_timeout(3000) # Tunggu render data
-
-                # --- SELEKTOR STABIL UNTUK TECH IN ASIA ---
-
-                # Judul Pekerjaan
-                title = page.locator("h1").first.inner_text() if page.locator("h1").count() > 0 else "N/A"
-
-                # Nama Perusahaan (Biasanya ada di breadcrumb atau heading di bawah h1)
-                company = "N/A"
-                company_loc = page.locator("div[class*='company_name'], a[href*='/companies/']").first
-                if company_loc.count() > 0:
-                    company = company_loc.inner_text()
-
-                # Lokasi & Detail Lainnya
-                location = "N/A"
-                # TIA sering menaruh info di bagian list icon (location, job type)
-                meta_info = page.locator("div[class*='job-meta'], div[class*='JobHeader']").locator("span, a").all_inner_texts()
-                for info in meta_info:
-                    if any(loc in info for loc in ["Jakarta", "Indonesia", "Remote", "Singapore", "Malaysia"]):
-                        location = info.strip()
-                        break
-
-                # SKILLS
-                skills = []
-                # Mencari section 'Required Skills'
-                skill_heading = page.locator("h4:has-text('Skills'), h3:has-text('Skills')").first
-                if skill_heading.count() > 0:
-                    # TIA biasanya menggunakan tag/label di bawah heading skills
-                    skill_elements = skill_heading.locator("xpath=./following-sibling::div").first.locator("span, a").all_inner_texts()
-                    skills = [s.strip() for s in skill_elements if s.strip() and len(s) < 25]
-
-                # REQUIREMENTS / DESCRIPTION
-                requirements = []
-                # TIA biasanya menggabungkan deskripsi dan persyaratan dalam satu div besar
-                req_section = page.locator("div[class*='job-description'], section[id='job-description']").first
-                if req_section.count() > 0:
-                    # Ambil poin-poin list (bullet points)
-                    raw_reqs = req_section.locator("li").all_inner_texts()
-                    requirements = [r.strip() for r in raw_reqs if len(r) > 10]
-
-                job_data = {
-                    "title": title,
-                    "company": company,
-                    "location": location,
-                    "skills": list(set(skills)),
-                    "requirements": requirements,
-                    "link": url,
-                    "source": "Tech in Asia",
-                    "scraped_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-                }
+        for sub_url in sub_sitemaps:
+            if len(all_job_links) >= limit:
+                break
                 
-                print(f"    Berhasil: {title} @ {company}")
-                all_results.append(job_data)
-
-                human_delay(5, 10) # TIA sangat sensitif, beri jeda lebih lama
-
-            except Exception as e:
-                print(f"    [!] Error pada detail job TIA: {e}")
+            try:
+                res_jobs = requests.get(sub_url, headers=headers, timeout=10)
+                root_jobs = ET.fromstring(res_jobs.content)
+                
+                links_in_this_file = [loc.text for loc in root_jobs.findall('.//ns:loc', ns)]
+                all_job_links.extend(links_in_this_file)
+                
+                time.sleep(0.5) 
+            except:
                 continue
 
+        random.shuffle(all_job_links)
+        final_links = all_job_links[:limit]
+        
+        print(f"[+] Berhasil mengumpulkan {len(final_links)} link dari berbagai sitemap.")
+        return final_links
+
     except Exception as e:
-        print(f"[!] Gagal memuat Tech in Asia: {e}")
+        print(f"[!] Gagal total memproses sitemap: {e}")
+        return []
+
+def scrape_techinasia(page, max_jobs=5):
+    all_results = []
+    job_urls = get_job_urls_from_tia(limit=max_jobs)
+    
+    for i, url in enumerate(job_urls):
+        print(f"\n[{i+1}/{len(job_urls)}] TIA Detail: {url}")
+        try:
+            page.goto(url, wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_timeout(3000)
+
+            title = page.locator("h1").first.inner_text() if page.locator("h1").count() > 0 else "N/A"
+
+            company = "N/A"
+            header_content = page.locator("div[class*='header-content']")
+            if header_content.count() > 0:
+                company_link = header_content.locator("a[href*='/companies/']").first
+                if company_link.count() > 0:
+                    company = company_link.inner_text().strip()
+
+            location = "N/A"
+            salary = "N/A"
+            header_divs = header_content.locator("div").all_inner_texts()
+            for text in header_divs:
+                if "Indonesia" in text or "Jakarta" in text or "Remote" in text:
+                    location = text.strip()
+                if "IDR" in text or "SGD" in text:
+                    salary = text.strip()
+
+            skills = []
+            skill_section = page.locator("section:has(h2:has-text('Required skills'))")
+            if skill_section.count() > 0:
+                tags = skill_section.locator("[data-cy='tag']").all_inner_texts()
+                skills = [s.strip() for s in tags if s.strip()]
+
+            requirements = []
+            req_section = page.locator("section:has(h2:has-text('Job description & requirements'))")
+            
+            if req_section.count() > 0:
+                content_container = req_section.locator("div").first
+                
+                if content_container.count() > 0:
+                    raw_text = content_container.inner_text()
+                    
+                    lines = [line.strip() for line in raw_text.split('\n') if line.strip()]
+                    
+                    requirements = [l for l in lines if len(l) > 3 and not l.endswith(':')]
+
+            all_results.append({
+                "title": title,
+                "company": company,
+                "location": location,
+                "salary": salary,
+                "skills": list(set(skills)),
+                "requirements": requirements,
+                "link": url,
+                "source": "Tech in Asia",
+                "scraped_at": time.strftime("%Y-%m-%d %H:%M:%S")
+            })
+            
+            print(f"    OK: {title} @ {company}")
+            time.sleep(random.uniform(4, 7))
+
+        except Exception as e:
+            print(f"    [!] Gagal: {e}")
+            continue
 
     return all_results
