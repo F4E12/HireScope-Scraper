@@ -1,7 +1,9 @@
 import json
 
 from core.browser import start_browser
+from scraper.dealls import scrape_dealls
 from scraper.glints import scrape_glints
+from scraper.loker import scrape_loker
 from scraper.techinasia import scrape_techinasia
 from scraper.kalibrr import scrape_kalibrr
 from scraper.karir import scrape_karir
@@ -29,9 +31,17 @@ def run():
     # jobs_kalibrr = scrape_kalibrr(page, max_jobs=5)
     # all_jobs.extend(jobs_kalibrr)
     
-    print("--- Scraping Karir ---")
-    jobs_karir = scrape_karir(page, max_jobs=5)
-    all_jobs.extend(jobs_karir)
+    # print("--- Scraping Karir ---")
+    # jobs_karir = scrape_karir(page, max_jobs=5)
+    # all_jobs.extend(jobs_karir)
+
+    # print("--- Scraping Loker.id ---")
+    # jobs_loker = scrape_loker(page, max_jobs=5)
+    # all_jobs.extend(jobs_loker)
+
+    print("--- Scraping Dealls ---")
+    jobs_dealls = scrape_dealls(page, max_jobs=5)
+    all_jobs.extend(jobs_dealls)
 
     browser.close()
     p.stop()
