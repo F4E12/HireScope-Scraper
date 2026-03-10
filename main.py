@@ -20,34 +20,34 @@ def run():
 
     # switch_platform_delay()
 
-    # print("--- Scraping Tech in Asia ---")
-    # jobs_tia = scrape_techinasia(page, max_jobs=3)
-    # all_jobs.extend(jobs_tia)
+    print("--- Scraping Tech in Asia ---")
+    jobs_tia = scrape_techinasia(page, max_jobs=3)
+    all_jobs.extend(jobs_tia)
 
 
-    # print("--- Scraping Kalibrr ---")
-    # jobs_kalibrr = scrape_kalibrr(page, max_jobs=40)
-    # all_jobs.extend(jobs_kalibrr)
+    print("--- Scraping Kalibrr ---")
+    jobs_kalibrr = scrape_kalibrr(page, max_jobs=40)
+    all_jobs.extend(jobs_kalibrr)
 
-    # switch_platform_delay()
+    switch_platform_delay()
 
-    # print("--- Scraping Karir ---")
-    # jobs_karir = scrape_karir(page, max_jobs=15)
-    # all_jobs.extend(jobs_karir)
+    print("--- Scraping Karir ---")
+    jobs_karir = scrape_karir(page, max_jobs=15)
+    all_jobs.extend(jobs_karir)
 
-    # switch_platform_delay()
+    switch_platform_delay()
 
-    # print("--- Scraping Loker.id ---")
-    # jobs_loker = scrape_loker(page, max_jobs=50)
-    # all_jobs.extend(jobs_loker)
+    print("--- Scraping Loker.id ---")
+    jobs_loker = scrape_loker(page, max_jobs=50)
+    all_jobs.extend(jobs_loker)
 
-    # switch_platform_delay()
+    switch_platform_delay()
 
-    # print("--- Scraping Dealls ---")
-    # jobs_dealls = scrape_dealls(page, max_jobs=50)
-    # all_jobs.extend(jobs_dealls)
+    print("--- Scraping Dealls ---")
+    jobs_dealls = scrape_dealls(page, max_jobs=50)
+    all_jobs.extend(jobs_dealls)
 
-    # switch_platform_delay()
+    switch_platform_delay()
 
     print("--- Scraping JobLeads ---")
     jobs_jobleads = scrape_jobleads(page, max_jobs=50)
