@@ -51,30 +51,47 @@ def get_job_urls_from_tia(limit=15):
 
 def scrape_techinasia(page, max_jobs=5):
     all_results = []
-    job_urls = get_job_urls_from_tia(limit=max_jobs)
+    indo_cities = ["jakarta", "surabaya", "bandung", "medan", "semarang", "makassar", "yogyakarta", "tangerang", "bekasi", "depok", "bogor", "bali"]
     
+    job_urls = get_job_urls_from_tia(limit=max_jobs * 3)
+    
+    found_count = 0
     for i, url in enumerate(job_urls):
-        print(f"\n[{i+1}/{len(job_urls)}] TIA Detail: {url}")
+        if found_count >= max_jobs:
+            break
+            
+        print(f"\n[{i+1}] TIA Detail: {url}")
         try:
             page.goto(url, wait_until="domcontentloaded", timeout=60000)
             page.wait_for_timeout(3000)
 
-            title = page.locator("h1").first.inner_text() if page.locator("h1").count() > 0 else "N/A"
-
-            company = "N/A"
+            location = "N/A"
             header_content = page.locator("div[class*='header-content']")
             if header_content.count() > 0:
-                company_link = header_content.locator("a[href*='/companies/']").first
-                if company_link.count() > 0:
-                    company = company_link.inner_text().strip()
+                header_divs = header_content.locator("div").all_inner_texts()
+                for text in header_divs:
+                    if any(word in text for word in ["Indonesia", "Remote", "Jakarta", "Singapore", "Vietnam", "Thailand"]):
+                        location = text.strip()
+                        break
 
-            location = "N/A"
+            loc_lower = location.lower()
+            is_indo = "indonesia" in loc_lower or any(city in loc_lower for city in indo_cities)
+            is_remote = "remote" in loc_lower 
+
+            if not (is_indo or is_remote):
+                print(f"    [SKIP] Lokasi luar negeri: {location}")
+                continue
+
+            title = page.locator("h1").first.inner_text() if page.locator("h1").count() > 0 else "N/A"
+            
+            company = "N/A"
+            company_link = header_content.locator("a[href*='/companies/']").first
+            if company_link.count() > 0:
+                company = company_link.inner_text().strip()
+
             salary = "N/A"
-            header_divs = header_content.locator("div").all_inner_texts()
             for text in header_divs:
-                if "Indonesia" in text or "Jakarta" in text or "Remote" in text:
-                    location = text.strip()
-                if "IDR" in text or "SGD" in text:
+                if "IDR" in text or "SGD" in text or "$" in text:
                     salary = text.strip()
 
             skills = []
@@ -85,15 +102,11 @@ def scrape_techinasia(page, max_jobs=5):
 
             requirements = []
             req_section = page.locator("section:has(h2:has-text('Job description & requirements'))")
-            
             if req_section.count() > 0:
                 content_container = req_section.locator("div").first
-                
                 if content_container.count() > 0:
                     raw_text = content_container.inner_text()
-                    
                     lines = [line.strip() for line in raw_text.split('\n') if line.strip()]
-                    
                     requirements = [l for l in lines if len(l) > 3 and not l.endswith(':')]
 
             all_results.append({
@@ -108,7 +121,8 @@ def scrape_techinasia(page, max_jobs=5):
                 "scraped_at": time.strftime("%Y-%m-%d %H:%M:%S")
             })
             
-            print(f"    OK: {title} @ {company}")
+            found_count += 1
+            print(f"    OK: {title} @ {company} ({location})")
             time.sleep(random.uniform(4, 7))
 
         except Exception as e:

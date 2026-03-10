@@ -14,10 +14,21 @@ def scrape_kalibrr(page, max_jobs=5):
     try:
         page.goto(start_url, wait_until="networkidle")
         
-        for _ in range(2):
-            page.mouse.wheel(0, 2000)
-            page.wait_for_timeout(1000)
-
+        load_clicks = 3 
+        
+        for i in range(load_clicks):
+            print(f"[*] Menekan 'Load more jobs' (Tahap {i+1})...")
+            load_more_button = page.locator("button.k-btn-primary:has-text('Load more jobs')")
+            
+            if load_more_button.is_visible():
+                load_more_button.scroll_into_view_if_needed()
+                load_more_button.click()
+                page.wait_for_timeout(2000) 
+                page.mouse.wheel(0, 1000)
+            else:
+                print("[!] Tombol Load More tidak ditemukan atau sudah habis.")
+                break
+        
         job_links = page.locator("a[itemprop='name']").all()
         job_urls = []
         for link in job_links:
@@ -27,7 +38,7 @@ def scrape_kalibrr(page, max_jobs=5):
                 if full_url not in job_urls:
                     job_urls.append(full_url)
 
-        print(f"[+] Ditemukan {len(job_urls)} lowongan. Mulai ekstraksi detail...")
+        print(f"[+] Berhasil mengumpulkan {len(job_urls)} link. Mulai ekstraksi detail...")
 
         for i, url in enumerate(job_urls[:max_jobs]):
             print(f"\n[{i+1}/{max_jobs}] Kalibrr Detail: {url}")
@@ -35,38 +46,32 @@ def scrape_kalibrr(page, max_jobs=5):
                 page.goto(url, wait_until="domcontentloaded")
                 page.wait_for_timeout(2000)
                 
-                title = page.locator("h1[itemprop='title']").inner_text().strip() if page.locator("h1[itemprop='title']").count() > 0 else "N/A"
-                
-                company = "N/A"
-                company_loc = page.locator("h2.k-inline-block").first
-                if company_loc.count() > 0:
-                    company = company_loc.inner_text().strip()
-
                 location = "N/A"
                 loc_loc = page.locator("span[itemscope][itemtype*='PostalAddress']").first
                 if loc_loc.count() > 0:
                     location = loc_loc.inner_text().strip()
+                
+                if "indonesia" not in location.lower() and not any(city in location.lower() for city in ["jakarta", "tangerang", "surabaya", "remote"]):
+                     print(f"    [SKIP] Luar negeri: {location}")
+                     continue
 
-                description = []
+                title = page.locator("h1[itemprop='title']").inner_text().strip() if page.locator("h1[itemprop='title']").count() > 0 else "N/A"
+                company = page.locator("h2.k-inline-block").first.inner_text().strip() if page.locator("h2.k-inline-block").count() > 0 else "N/A"
+
                 desc_loc = page.locator("div[itemprop='description']")
-                if desc_loc.count() > 0:
-                    raw_text = desc_loc.inner_text()
-                    description = [line.strip() for line in raw_text.split('\n') if line.strip()]
+                description = [line.strip() for line in desc_loc.inner_text().split('\n') if line.strip()] if desc_loc.count() > 0 else []
 
-                qualifications = []
                 qual_loc = page.locator("div[itemprop='qualifications']")
-                if qual_loc.count() > 0:
-                    raw_text = qual_loc.inner_text()
-                    qualifications = [line.strip() for line in raw_text.split('\n') if line.strip()]
+                qualifications = [line.strip() for line in qual_loc.inner_text().split('\n') if line.strip()] if qual_loc.count() > 0 else []
 
                 industry = page.locator("span[itemprop='industry']").inner_text().strip() if page.locator("span[itemprop='industry']").count() > 0 else "N/A"
                 
                 education = "N/A"
-                edu_loc = page.locator("a:has-text('Lulus program')").first
+                edu_loc = page.locator("a:has-text('program'), a:has-text('Bachelor'), a:has-text('Sarjana')").first
                 if edu_loc.count() > 0:
                     education = edu_loc.inner_text().strip()
 
-                job_data = {
+                all_results.append({
                     "title": title,
                     "company": company,
                     "location": location,
@@ -77,11 +82,9 @@ def scrape_kalibrr(page, max_jobs=5):
                     "link": url,
                     "source": "Kalibrr",
                     "scraped_at": time.strftime("%Y-%m-%d %H:%M:%S")
-                }
+                })
                 
                 print(f"    Berhasil: {title} @ {company}")
-                all_results.append(job_data)
-                
                 human_delay(4, 7)
 
             except Exception as e:

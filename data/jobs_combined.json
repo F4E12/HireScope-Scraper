@@ -1,60 +1,914 @@
 [
   {
-    "title": "Data Analyst",
-    "company": "HIGO",
-    "location": "N/A",
+    "title": "iOS Developer (Exp: Kony Framework) - Banking Industry",
+    "company": "SIGMATECH",
+    "location": "Jakarta, Indonesia (On-site)",
+    "salary": "IDR 10,000,000 – 12,000,000",
     "skills": [
+      "Github",
+      "Javascript Frameworks",
+      "Javascript",
+      "iOS Development",
+      "iOS Design",
+      "Xcode",
+      "Swift"
+    ],
+    "requirements": [
+      "* Bachelor Degree",
+      "* Experience 3 years",
+      "* Experience Swift, React Native or Kony framework, Javascript",
+      "* CI/CD Automation: Familiar dengan Fastlane, GitHub Actions, atau Bitrise untuk deployment otomatis.",
+      "* Unit Testing & UI Testing: Menggunakan XCTest, Quick/Nimble, Snapshot Testing.",
+      "* Debugging Tools: Familiar dengan Xcode Instruments, Memory Graph Debugger, LLDB.E3"
+    ],
+    "link": "https://www.techinasia.com/jobs/022ff5d9-d4c8-4fff-a820-49f493d44235",
+    "source": "Tech in Asia",
+    "scraped_at": "2026-03-10 10:28:29"
+  },
+  {
+    "title": "UI/UX Design Manager (Player-Coach)",
+    "company": "MyConnect",
+    "location": "Jakarta, Indonesia (Remote)",
+    "salary": "IDR 8,000,000 – 20,000,000 with equity",
+    "skills": [
+      "Business Development",
+      "Product Management",
+      "Communication Skills"
+    ],
+    "requirements": [
+      "We’re an early stage tech startup in the artificial intelligence space, already working with global institutions who utilize our products today. After launching and scaling quickly, we’re now focused on making certain our platform even more intuitive, seamless, and human-centered. To help us on that journey, we’re looking for a UI/UX Design Manager who’s excited to be both hands-on in design execution and a leader in shaping our future design team.",
+      "What You’ll Do",
+      "Act as a player-coach: designing wireframes, mockups, and prototypes in Figma while also guiding the broader design vision.",
+      "Work closely with engineers and product managers to transform complex, AI-driven workflows into simple, elegant user experiences.",
+      "Build and maintain a scalable design system to unify our platform as it grows.",
+      "Run user research and usability testing to ground design decisions in real customer needs.",
+      "Lay the foundation for a future design team—mentoring others and helping us hire as we scale.",
+      "Balance speed with craft: you’ll ship quickly without compromising usability and polish.",
+      "Detail-oriented, Team Player is an absolute must."
+    ],
+    "link": "https://www.techinasia.com/jobs/02c7694d-c8f2-45a8-852a-ef9a301b588e",
+    "source": "Tech in Asia",
+    "scraped_at": "2026-03-10 10:28:37"
+  },
+  {
+    "title": "Internship Brand Communication",
+    "company": "Kumparan",
+    "location": "Jakarta, Indonesia (Hybrid)",
+    "salary": "N/A",
+    "skills": [
+      "Event Management",
+      "Marketing Communications",
+      "Digital Media"
+    ],
+    "requirements": [
+      "⁠Assist in researching and developing marketing and branding ideas.",
+      "Support the creation of campaign concepts and planning materials.",
+      "Help coordinate campaign execution with internal teams and vendors.",
+      "Participate in team meetings and brainstorming sessions.",
+      "Final-year students majoring in Marketing, Communication, or related fields (Fresh Graduate are welcome).",
+      "Strong interest in marketing, branding, and event execution.",
+      "Highly motivated, detail-oriented, and proactive",
+      "Able to work independently and in a collaborative team environment",
+      "A portfolio or sample works related to event handling are a plus."
+    ],
+    "link": "https://www.techinasia.com/jobs/011ab32e-b25a-471b-95a7-f6c48cbfcf2e",
+    "source": "Tech in Asia",
+    "scraped_at": "2026-03-10 10:28:44"
+  },
+  {
+    "title": "SAP Consultant",
+    "company": "PT Astra Graphia Information Technology",
+    "location": "Kota Jakarta Pusat, Indonesia",
+    "description": [
+      "Conduct production support, both for managing application performance and managing application environment.",
+      "Ensure support service performance to meet the defined targets.",
+      "Communicate with requestor and/or incident reporter in all served Division/Business Units.",
+      "Provide change impact analysis input for any new change request"
+    ],
+    "requirements": [
+      "Bachelor's Degree in Information Technology/Information System/Computer Science/any related major.",
+      "Having knowledge in SAP FI/CO/MM/SD/HR/BASIS/ABAP/other SAP Module",
+      "Excellent analytical skill",
+      "Strong communication skills to interact with project managers and cross-functional teams.",
+      "Having knowledge in business process.",
+      "Minimum 1-5 years in related position."
+    ],
+    "education": "Lulus program Sarjana (S1)",
+    "industry": "IT and Software",
+    "link": "https://www.kalibrr.id/id-ID/c/wfveagezndntcyt/jobs/248411/sap-consultant",
+    "source": "Kalibrr",
+    "scraped_at": "2026-03-10 10:29:10"
+  },
+  {
+    "title": "DevOps engineers",
+    "company": "Trimegah Sekuritas Indonesia",
+    "location": "South Jakarta, Indonesia",
+    "description": [
+      "Development and maintain the infrastructure: DevOps engineers are responsible for creating and managing the infrastructure needed to support software development and deployment. This includes designing, configuring, and maintaining servers, networks, storage, and other infrastructure components.",
+      "Automate processes: DevOps engineers use automation tools like Ansible, Puppet, or Chef to automate tasks like software deployment, configuration management, and testing. They also develop and maintain scripts and code to automate processes and tasks.",
+      "Collaborate with cross-functional teams: DevOps engineers work closely with development, testing and support team to ensure that software applications are developed and deployed smoothly. They collaborate on code changes, help troubleshoot issues, and ensure that applications are deployed in a timely and efficient manner.",
+      "Implement and manage security policies: DevOps engineers are responsible for implementing and managing security policies and procedures to ensure the safety and integrity of the software applications and data. This include identifying potential security threats, implementing security measures, and monitoring for security breaches.",
+      "Continuously improve processes: DevOps engineers are always looking for ways to improve the software development and deployment process. They analyze performance metrics and other data to identify areas for improvement and work to implement changes that increase efficiency and reduce errors.",
+      "Problem-solving and troubleshooting skills: DevOps engineers should be able to troubleshoot issues quickly and effectively and have experience working with monitoring and logging tools like New Relic, Splunk, or Dataog to identify and resolve problems."
+    ],
+    "requirements": [
+      "Bachelor's degree in Computer Science or related fields, or equivalent professional experience",
+      "Minimum 2 years’ experience with IT operations and infrastructure management and familiar with network and server administration, virtualization, cloud computing, and storage management.",
+      "Have a strong foundation and familiarity with operating systems like Linux or Windows.",
+      "Proficient in using automation tools like Ansible, Puppet or Chef, and have experience with containerization technologies like Docker and Kubernetes."
+    ],
+    "education": "Lulus program Sarjana (S1)",
+    "industry": "Financial Services",
+    "link": "https://www.kalibrr.id/id-ID/c/trimegah-securities/jobs/226751/devops-engineers",
+    "source": "Kalibrr",
+    "scraped_at": "2026-03-10 10:29:17"
+  },
+  {
+    "title": "Software Development Manager",
+    "company": "commsult Indonesia",
+    "location": "Tangerang, Indonesia",
+    "description": [
+      "We are seeking a Software Development Manager (Engineering Manager) up to head level to lead and grow our software development team. This role requires a strong technical foundation, hands-on leadership, and the ability to drive software development that meets excellent quality standards. The ideal candidate is well experienced in people management, strategic thinking, and cross-functional collaboration across global teams.",
+      "Team Leadership & Development",
+      "Lead and manage the software development team to ensure efficient, productive, and high-quality output by providing clear direction and constructive feedback.",
+      "Provide coaching and mentorship that gives software developers clear direction on their career development and empowers them to grow professionally.",
+      "Oversee people and capacity management, including workforce planning, team structure optimization, and ensuring the team has the right skills and capacity to meet product and project goals.",
+      "Technical Oversight & Execution",
+      "Oversee the end-to-end software development process, ensuring alignment with requirements, timelines, and quality standards.",
+      "Maintain standardized deliverable quality based on best practices and meet international standards through regular reviews and updates.",
+      "Provide hands-on technical guidance and make key technical decisions to support the team in solving complex challenges.",
+      "Oversee change management and issue resolution to keep delivery on track.",
+      "Translate business strategies into executable IT delivery roadmaps aligned with enterprise architecture.",
+      "Collaboration & Cross-Functional Coordination",
+      "Work closely with cross-functional teams in Indonesia and with the headquarter to ensure consistent alignment with business and product objectives.",
+      "Drive clear communication and cross-team collaboration to ensure seamless alignment of requirements, feedback, and ongoing software iterations.",
+      "Engage and communicate with senior stakeholders to ensure solution outcomes align with organizational priorities.",
+      "Facilitate cross-functional alignment between business, IT, and external partners for cohesive execution.",
+      "Business Strategy",
+      "Observe and manage existing processes to drive improvements, increase efficiency, and ensure alignment with the company strategic plan.",
+      "Oversee IT delivery budgets, resource allocation, and spending to ensure financial efficiency.",
+      "Manage cost forecasting, vendor billing, and investment planning to align with IT and business strategies.",
+      "Ensure compliance with internal policies, audit requirements, and regulatory standards."
+    ],
+    "requirements": [
+      "Experience & Technical Skills",
+      "5+ years of recent professional experience in software development, including 2 years in a team leadership role.",
+      "Previous experience in a project-focused company is an advantage.",
+      "Strong technical background with deep knowledge of software architecture design, software development best practices and processes, and lifecycle management.",
+      "Proficient in at least two commonly used programming languages/frameworks. Preferred: Experience with modern front-end frameworks (e.g., React, Angular, Flutter) and Java.",
+      "Familiar with infrastructure and DevOps practices, with the ability to guide system setup, deployment strategies, and operational standards across teams.",
+      "Proven experience leading digital transformation initiatives, delivering enterprise systems (ERP, CRM, data platforms), or managing large-scale application integration projects.",
+      "Familiarity and hands-on experience with ITSM frameworks (e.g., ITIL) for managing incidents, problems, changes, and service levels.",
+      "Solid knowledge of API integration, system interoperability, and scalable solution design. Having an understanding of enterprise architecture principles (e.g., TOGAF) is preferred.",
+      "Leadership & Soft Skills",
+      "Strong leadership abilities with demonstrated success in managing and developing software development teams.",
+      "Excellent strategic thinking, analytical skills, and logical decision-making capabilities.",
+      "Ability to provide clarity, direction, and support in high-complexity technical environments.",
+      "Curiosity and continuous interest in the latest technology trends, tools, and development methodologies.",
+      "Communication & Working Style",
+      "Proficient in both written and spoken English (mandatory).",
+      "Willing to work from the office in BSD, Tangerang Selatan.",
+      "Willing and able to travel to Germany when it’s required."
+    ],
+    "education": "Lulus program Sarjana (S1)",
+    "industry": "Information Technology / IT",
+    "link": "https://www.kalibrr.id/id-ID/c/commsult/jobs/262190/software-development-manager",
+    "source": "Kalibrr",
+    "scraped_at": "2026-03-10 10:29:23"
+  },
+  {
+    "title": "Golang Developer",
+    "company": "MSBU Konsultan Indonesia",
+    "location": "South Jakarta, Indonesia",
+    "description": [
+      "Develop features and improvements to the products in a secure, well-tested and performant way",
+      "Craft code that meets our internal standards for style, maintainability, and best practices for a high-scale web environment. Maintain and advocate for these standards through code review.",
+      "Advocate for improvements to product quality, security, and performance",
+      "Solve technical problems of moderate scope and complexity",
+      "Confidently ship small features and improvements with minimal guidance and support from other team members",
+      "Operate in an iterative mindset, focused on delivering improvements and value at high velocity",
+      "Work collaboratively with Product team members and Development team members to maintain high bar for quality in a fast-paced and iterative environment",
+      "Stay up-to-date on emerging technologies",
+      "Advocate for improvements to product quality, security, and performance",
+      "Solve technical problems of moderate scope and complexity Confidently ship small features",
+      "Design, develop, and maintain scalable backend services and REST/GraphQL APIs.",
+      "Collaborate with the squad (frontend, mobile, QA, and product teams) to implement and deliver features.",
+      "Ensure code quality through best practices, including testing, code reviews, and documentation.",
+      "Optimize database queries and backend performance.",
+      "Identify and resolve bugs, bottlenecks, or other technical issues.",
+      "Report technical progress, blockers, and improvement ideas directly to the Squad Lead."
+    ],
+    "requirements": [
+      "Proficiency in Golang, Mongodb, Rabbitmq, Redis min. 3 years",
+      "Experience in designing and consuming APIs.",
+      "Solid knowledge of relational and/or NoSQL databases (PostgreSQL, MySQL, MongoDB, etc.).",
+      "Familiarity with version control tools (Git) and modern development workflows.",
+      "Understanding of API security principles (e.g., OAuth, JWT).",
+      "Strong problem-solving skills and the ability to work both independently and as part of a team.",
+      "Good communication and collaboration abilities.",
+      "Clear and structured reporting to the Squad Lead.",
+      "Attention to detail and strong organizational skills.",
+      "Proactive attitude and a continuous learning mindset."
+    ],
+    "education": "Lulus program Sarjana (S1)",
+    "industry": "Information Technology / IT",
+    "link": "https://www.kalibrr.id/id-ID/c/msbu-konsultan-indonesia/jobs/264196/golang-developer",
+    "source": "Kalibrr",
+    "scraped_at": "2026-03-10 10:29:30"
+  },
+  {
+    "title": "IT Business Analys | Product Officer",
+    "company": "PT Infokes Indonesia",
+    "location": "Bandung, Indonesia",
+    "description": [
+      "1. Assist the Head of Product / Product Manager in creating product documentation (BRD, FSD) in accordance with standards and guidelines.",
+      "2. Represent the product team in explaining development plans and progress to both internal and external stakeholders.",
+      "3. Conduct application reviews to ensure alignment between the development team's output and the requirements stated in the BRD / FSD."
+    ],
+    "requirements": [
+      "1. Understand SDL and methodologies/frameworks such as Agile, Scrum, Kanban, etc.",
+      "2. Proficient in English, both spoken and written.",
+      "3. Skilled in Microsoft Office.",
+      "4. Experienced in creating Business Requirement Documents & Functional Specifications, Flowcharts, Flowmaps, Process Diagrams, ERDs, and UI Designs.",
+      "5. Good communication skills and a strong interest in Health Information Systems.",
+      "6. Strong understanding of Technical Specification Document development."
+    ],
+    "education": "Lulus program Sarjana (S1)",
+    "industry": "Information Technology / IT",
+    "link": "https://www.kalibrr.id/id-ID/c/pt-infokes-indonesia/jobs/263091/it-business-analys-product-officer",
+    "source": "Kalibrr",
+    "scraped_at": "2026-03-10 10:29:39"
+  },
+  {
+    "title": "Medical Artificial Intelligence (AI) Engineer",
+    "company": "PT Daya Medika Pratama",
+    "location": "Bandung",
+    "skills": [],
+    "requirements": [
+      "Skills and Qualifications",
+      "Technical Expertise:",
+      "Strong proficiency in programming languages like Python, R, or Java.",
+      "Experience with machine learning libraries and frameworks",
+      "Understanding of deep learning architectures and model training techniques.",
+      "Familiarity with cloud computing platforms (AWS, Azure, GCP) is a plus.",
+      "Domain Knowledge:",
+      "Basic understanding of medical terminology and healthcare processes.",
+      "Ability to interpret and analyze medical data responsibly.",
+      "Additional Skills:",
+      "Excellent communication and collaboration skills.",
+      "Problem-solving and critical thinking abilities.",
+      "Attention to detail and strong work ethic.",
+      "MSc or PhD in Computer Science, Engineering, or a related field, with experience in AI, is preferred."
+    ],
+    "description": [
+      "Responsibilities",
+      "Design, develop, and implement cutting-edge AI solutions for a range of healthcare challenges, including disease prediction, clinical decision support, and medical image analysis.",
+      "Collaborate closely with clinicians, data scientists, and software engineers to ensure your solutions meet the needs of the healthcare community.",
+      "Build and maintain robust data pipelines for ingesting, cleaning, and pre-processing medical data.",
+      "Develop and train machine learning models using supervised and unsupervised learning techniques.",
+      "Evaluate and optimize model performance, ensuring real-world applicability and clinical relevance.",
+      "Participate in the deployment and integration of AI solutions into clinical workflows.",
+      "Stay up-to-date on the latest advancements in medical AI and contribute to the ongoing development of our AI capabilities."
+    ],
+    "link": "https://karir.com/search-lowongan?jobFunction=94",
+    "source": "Karir.com",
+    "scraped_at": "2026-03-10 10:30:01"
+  },
+  {
+    "title": "IT FULL STACK ENGINEER",
+    "company": "PT Bank KEB Hana Indonesia",
+    "location": "Jakarta Selatan",
+    "skills": [],
+    "requirements": [],
+    "description": [],
+    "link": "https://karir.com/search-lowongan?jobFunction=94",
+    "source": "Karir.com",
+    "scraped_at": "2026-03-10 10:30:05"
+  },
+  {
+    "title": "Full Stack Web Developer",
+    "company": "PT Daya Medika Pratama",
+    "location": "Bandung",
+    "skills": [],
+    "requirements": [
+      "Required Skills",
+      "Front-End Technologies: Proficiency in HTML, CSS, JavaScript, and front-end frameworks like React or Angular.",
+      "Back-End Technologies: Expertise in languages like Python, Node.js, or PHP.",
+      "Databases: Strong understanding of both SQL and NoSQL databases.",
+      "APIs and Microservices: Experience with RESTful APIs and microservices architecture.",
+      "Cloud Platforms: Familiarity with cloud services such as AWS or Azure.",
+      "Tools: Experience with version control systems like GitHub and development tools like Docker.",
+      "Soft Skills: Strong problem-solving abilities, creativity, attention to detail, and excellent communication skills."
+    ],
+    "description": [
+      "A Full-Stack Web Developer builds, maintains, and improves both the front-end (user interface) and back-end (server-side logic, databases, APIs) of web applications. Key responsibilities include designing and implementing user interfaces, developing server-side applications, managing databases, integrating various components, performing tests, troubleshooting issues, and collaborating with teams to ensure a complete, functional, and seamless product.",
+      "Key Responsibilities",
+      "Front-End Development: Create user-friendly interfaces and ensure visual appeal and responsive design across different devices.",
+      "Back-End Development: Design and develop server-side applications, including server logic, databases, and APIs.",
+      "Database Management: Set up and maintain databases for functionality and ensure efficient data handling.",
+      "Integration: Seamlessly connect front-end and back-end components to create a fully functional application.",
+      "Testing & Debugging: Conduct thorough testing and troubleshoot software to fix bugs and ensure smooth performance.",
+      "Collaboration: Work with designers, project managers, and other developers to contribute to project sprints and development processes.",
+      "System Architecture: Contribute to the overall architecture and data structure of web applications."
+    ],
+    "link": "https://karir.com/search-lowongan?jobFunction=94",
+    "source": "Karir.com",
+    "scraped_at": "2026-03-10 10:30:09"
+  },
+  {
+    "title": "Java Spring Boot developer",
+    "company": "PT Daya Medika Pratama",
+    "location": "Jakarta Pusat",
+    "skills": [],
+    "requirements": [
+      "Role and Responsibilities",
+      "• Analyze the existing web core system developed in Java and give recommendation for the system changes",
+      "• Explore new available technology related to the existing system",
+      "• Developed new modules for the existing system.",
+      "• Maintain existing system",
+      "• Create a proper documentation for the existing system and new modules to be developed",
+      "• Create weekly report progress of duties",
+      "Qualifications and Education Requirements",
+      "• Candidates must have at least a Diploma in any field",
+      "• Preferably have 1 year of experience in the appropriate field for this position",
+      "Preferred Skills",
+      "• At least 2 years’ experience of Java Programming",
+      "• Having knowledge of the following Java technology: Java Server Faces, JBoss, Spring, and other web framework using Java will be an advantage",
+      "• Having knowledge of Query Language (SQL)",
+      "• Having knowledge of DBMS especially Oracle will be an advantage. Other DBMS will also be considered.",
+      "• Having knowledge of code versioning, continuous integration and deployment tools will be an advantage",
+      "• Fast Learner and committed to deliver a good result",
+      "• Possess a strong analytical thinking and skills",
+      "• Can work with minimum supervision and deliver result"
+    ],
+    "description": [
+      "We are looking for developers that are very knowledgeable and efficient to join our growing teams",
+      "A brief about us: We have a very fun yet disciplined culture, a friendly environment that helps and pushes you to grow; and policies that make it not just possible but mandatory to learn, push your limits, and do great work that you will be proud of. We help and teach one another."
+    ],
+    "link": "https://karir.com/search-lowongan?jobFunction=94",
+    "source": "Karir.com",
+    "scraped_at": "2026-03-10 10:30:14"
+  },
+  {
+    "title": "Microsoft C / C# .NET (Classic / Core) developer",
+    "company": "PT Daya Medika Pratama",
+    "location": "Jakarta Pusat",
+    "skills": [],
+    "requirements": [
+      "Job Requirements",
+      "The minimum requirement is +3 -5 years of experience as a developer with proficiency in C#, Blazor, Asp .Net Core, MVC, Razor, along with front-end knowledge of HTML / CSS(LESS / SASS) / JS",
+      "We would also appreciate experience in EF core, Identity, AWS suite (S3 / SNS / SQS / SES / RDS / Dynamo DB / Lambda / cloud front / beanstalk / Elastic Transcoder / 53) and//or their Azure equivalents."
+    ],
+    "description": [
+      "We are looking for developers that are very knowledgeable and efficient to join our growing teams",
+      "• Design scalable web applications using ASP.NET Core, MVC, and Web API.",
+      "• Apply code best practices/design patterns",
+      "• Code review teamwork",
+      "• Code and database performance optimization",
+      "• Use front-end technologies like Blazor and JQuery.",
+      "• Implement new features and optimize existing ones from the data model to UI.",
+      "• Providing technical support for the existing Software",
+      "• Test and deploy applications and systems",
+      "• Build software using languages and technologies of the .NET framework",
+      "A brief about us: We have a very fun yet disciplined culture, a friendly environment that helps and pushes you to grow; and policies that make it not just possible but mandatory to learn, push your limits, and do great work that you will be proud of. We help and teach one another."
+    ],
+    "link": "https://karir.com/search-lowongan?jobFunction=94",
+    "source": "Karir.com",
+    "scraped_at": "2026-03-10 10:30:19"
+  },
+  {
+    "title": "Teknisi Service Laptop",
+    "company": "FC Computer PIK",
+    "location": "Jakarta Utara",
+    "salary": "Rp 4 - 5 Juta",
+    "job_type": "Full Time",
+    "education": "SMA / SMK / STM",
+    "skills": [
+      "Firmware seperti IOT dan mikrokontroller",
+      "Teknisi laptop komputer",
+      "Read schematic diagram",
+      "Teknisi laptop",
+      "Teknisi laptop dan sales laptop"
+    ],
+    "responsibilities": [
+      "Melakukan troubleshooting laptop mati total secara menyeluruh.",
+      "Mendiagnosis kerusakan hardware dan software laptop/komputer.",
+      "Membaca dan menganalisis gambar skema (schematic diagram) laptop.",
+      "Melakukan penggantian IC pada motherboard laptop.",
+      "Melakukan proses flash BIOS sesuai prosedur teknis.",
+      "Melakukan pengukuran dan analisis jalur (signal & power) pada board laptop.",
+      "Mendokumentasikan hasil diagnosa dan tindakan perbaikan secara teknis."
+    ],
+    "requirements": [
+      "Pengalaman minimal 1 tahun sebagai teknisi service laptop tingkat board-level.",
+      "Terbiasa menangani kasus laptop mati total (bukan sekadar ganti LCD/keyboard/SSD).",
+      "Mampu membaca dan memahami schematic diagram laptop.",
+      "Menguasai teknik penggantian IC dan komponen SMD.",
+      "Memahami proses flash BIOS dan firmware laptop.",
+      "Latar belakang pendidikan minimal SMA/SMK/STM (jurusan relevan)."
+    ],
+    "description": [
+      "FC Computer PIK membuka kesempatan bagi Teknisi Service Laptop berpengalaman untuk menangani perbaikan laptop tingkat lanjut, khususnya kasus mati total dan perbaikan IC board. Posisi ini berfokus pada analisis kerusakan berbasis skema serta eksekusi perbaikan hardware dan software secara langsung di workshop."
+    ],
+    "link": "https://www.loker.id/information-technology/help-desk-it-support/teknisi-service-laptop-mati-total-flash-bios-troubleshooting-ganti-ic-baca-skema-fc-computer-pik-jakarta-utara.html",
+    "source": "Loker.id",
+    "scraped_at": "2026-03-10 10:30:38"
+  },
+  {
+    "title": "Drafter IT",
+    "company": "PT. TOMYPAK MAKMUR",
+    "location": "Tangerang",
+    "salary": "Rp 5 - 5.5 Juta",
+    "job_type": "Full Time",
+    "education": "Sarjana / S1",
+    "skills": [
+      "Sistem operasi windows linux",
+      "Solidworks",
+      "AutoCAD",
+      "LAN TCP IP",
+      "Visio",
+      "IT Hardware dan Software",
+      "Drafter"
+    ],
+    "responsibilities": [
+      "Menyusun dan memperbarui shop drawing meliputi denah, potongan, tampak, dan detail teknis.",
+      "Membuat dan mengelola gambar teknis 2D/3D menggunakan perangkat lunak CAD.",
+      "Melakukan revisi gambar berdasarkan masukan engineer atau kondisi lapangan.",
+      "Menyusun dan mendokumentasikan as-built drawing sesuai hasil pelaksanaan.",
+      "Mengelola arsip gambar teknis dalam bentuk softcopy dan hardcopy.",
+      "Melakukan troubleshooting perangkat IT seperti PC, laptop, printer, dan scanner.",
+      "Melakukan instalasi dan konfigurasi sistem operasi serta aplikasi kerja.",
+      "Memastikan konektivitas jaringan LAN/Wi-Fi berjalan dengan baik.",
+      "Melaksanakan pengamanan sistem dan backup data secara berkala.",
+      "Memberikan panduan penggunaan sistem atau aplikasi kepada pengguna internal."
+    ],
+    "requirements": [
+      "Pendidikan minimal S1 Teknik Sipil, Arsitektur, Teknik Mesin, Teknik Informatika, Ilmu Komputer, atau Rekayasa Perangkat Lunak.",
+      "Menguasai AutoCAD (wajib) untuk pembuatan gambar teknis.",
+      "Memiliki pengalaman menggunakan salah satu dari Revit, SketchUp, SolidWorks, atau 3ds Max.",
+      "Memahami gambar teknik dan standar dokumentasi drawing.",
+      "Mampu melakukan troubleshooting hardware, software, dan sistem operasi Windows/Linux.",
+      "Memahami dasar jaringan komputer meliputi TCP/IP, LAN, switch, dan router.",
+      "Berpengalaman melakukan maintenance perangkat IT dan periferal kantor.",
+      "Sertifikasi CompTIA A+, CCNA, atau Microsoft (nilai tambah)."
+    ],
+    "description": [
+      "PT Tomypak Makmur merupakan perusahaan manufaktur kemasan plastik di Tangerang yang tergabung dalam Ngaimee Group. Saat ini kami membuka kesempatan bagi Drafter/IT untuk mendukung pengembangan gambar teknis produksi sekaligus memastikan operasional sistem dan infrastruktur IT perusahaan berjalan optimal."
+    ],
+    "link": "https://www.loker.id/information-technology/infrastruktur-it-cloud/drafter-it-pt-tomypak-makmur-tangerang.html",
+    "source": "Loker.id",
+    "scraped_at": "2026-03-10 10:30:44"
+  },
+  {
+    "title": "Full Stack Developer",
+    "company": "HiveMinds LLC.",
+    "location": "Surabaya",
+    "salary": "Gaji Dirahasiakan",
+    "job_type": "Kontrak",
+    "education": "Sarjana / S1",
+    "skills": [
+      "Css",
+      "Html",
+      "Javascript",
+      "Angular JS"
+    ],
+    "responsibilities": [
+      "- Membangun perangkat lunak yang kuat dan dapat ditingkatkan dengan membuat fitur baru, melakukan debugging, dan mengoptimalkan aplikasi",
+      "- Mengembangkan dan mengusulkan produk atau fitur baru dengan memantau industri",
+      "- Membuat kode untuk mengembangkan aplikasi web fungsional di perangkat mobile dan desktop",
+      "- Implementasi keamanan dan perlindungan data",
+      "- Desain dan implementasi solusi penyimpanan data",
+      "- Bekerja sama dengan desainer, manajer produk, dan administrator sistem untuk mengidentifikasi dan membangun fitur baru"
+    ],
+    "requirements": [
+      "- Pendidikan minimal S1 Ilmu komputer/ Sistem Informasi/ Informasi teknologi",
+      "- Pengalaman minimal 1 tahun di bidang yang sama"
+    ],
+    "description": [
+      "HiveMinds LLC. are experts in web design, full-stack development, DX consulting, event management, and Japan import/export logistics."
+    ],
+    "link": "https://www.loker.id/information-technology/programmer/full-stack-developer-hiveminds-llc-surabaya-5.html",
+    "source": "Loker.id",
+    "scraped_at": "2026-03-10 10:30:50"
+  },
+  {
+    "title": "Teknisi Komputer",
+    "company": "FC Computer PIK",
+    "location": "Jakarta Barat",
+    "salary": "Rp 3 – 4 Juta",
+    "job_type": "Full Time",
+    "education": "Diploma/D1/D2/D3",
+    "skills": [
+      "Mengerti jaringan internet dan pemasangan router 2. Memiliki komunikasi yang baik"
+    ],
+    "responsibilities": [
+      "1. Memperbaiki hardware ( komputer, notebook, printer )",
+      "2. Menangani Troubleshooting software"
+    ],
+    "requirements": [
+      "- Pendidikan min SMA/SMK Sederajat",
+      "- Pengalaman di bidang komputer dan laptop minimum 1 tahun",
+      "- Mempunyai kendaraan sendiri (MOTOR) diutamakan"
+    ],
+    "description": [
+      "FC Computer PIK, Toko kami menjual produk yang berhubungan dengan IT mulai dan hardware sampai solve problem software. Saat ini membuka lowongan kerja untuk mengisi posisi sebagai Teknisi Komputer dan Laptop (Hardware & Software) yang bertugas memperbaiki bagian hardware dan software pada komputer."
+    ],
+    "link": "https://www.loker.id/information-technology/help-desk-it-support/teknisi-komputer-fc-computer-pik-jakarta-barat.html",
+    "source": "Loker.id",
+    "scraped_at": "2026-03-10 10:30:55"
+  },
+  {
+    "title": "Sales IT (Account Manager)",
+    "company": "PT Sunio Citra Teknologi",
+    "location": "Tangerang",
+    "salary": "Rp 4 - 8 Juta",
+    "job_type": "Full Time",
+    "education": "Sarjana / S1",
+    "skills": [
+      "Sales IT",
+      "Negosiasi dan komunikasi"
+    ],
+    "responsibilities": [
+      "Mengelola dan mengembangkan relasi dengan customer B2B",
+      "Melakukan pendekatan, presentasi, dan penawaran solusi IT kepada klien",
+      "Menjalin komunikasi dan hubungan jangka panjang dengan customer",
+      "Melakukan negosiasi harga dan kesepakatan kerja sama",
+      "Mencapai target penjualan yang telah ditetapkan perusahaan",
+      "Berkoordinasi dengan tim internal terkait kebutuhan klien"
+    ],
+    "requirements": [
+      "Pendidikan minimal D3 semua jurusan",
+      "Pengalaman minimal 2 tahun sebagai Sales B2B (diutamakan bidang IT / System Integrator)",
+      "Mampu mengoperasikan komputer (Ms. Word dan Ms. Excel)",
+      "Mampu bekerja di bawah target"
+    ],
+    "description": [
+      "PT Sunio Citra Teknologi adalah perusahaan yang bergerak di bidang IT (System Integrator). Saat ini kami membuka kesempatan bergabung sebagai Sales IT / Account Manager IT"
+    ],
+    "link": "https://www.loker.id/information-technology/penjualan-konsultan-it/sales-it-account-manager-pt-sunio-citra-teknologi-tangerang.html",
+    "source": "Loker.id",
+    "scraped_at": "2026-03-10 10:31:00"
+  },
+  {
+    "title": "Software Developer Lead",
+    "company": "ORDO Apps",
+    "location": "On-site • Surabaya",
+    "salary": "Rp8.000.000 – 8.500.000",
+    "job_type": "Full-Time",
+    "description": [
+      "Melakukan code review untuk memastikan kualitas, security, dan best practice terpenuhi.",
+      "Menentukan arsitektur sistem dan standar coding yang digunakan tim.",
+      "Memilih dan merekomendasikan teknologi, framework, serta tools yang sesuai kebutuhan project.",
+      "Menangani bug atau issue teknis yang paling kompleks dan critical.",
+      "Memberikan technical guidance dan mentoring kepada developer.",
+      "Melakukan refactoring kode untuk meningkatkan performa dan maintainability.",
+      "Mengawasi implementasi fitur agar sesuai dengan desain sistem.",
+      "Berkolaborasi dengan Project Manager dalam estimasi teknis dan timeline.",
+      "Melakukan evaluasi performa aplikasi (performance tuning & optimization).",
+      "Menjaga kualitas deployment dan memastikan minim bug di production.",
+      "Membuat dan mengelola dokumentasi teknis (architecture, API, flow system).",
+      "Mengidentifikasi risiko teknis dan memberikan solusi preventif."
+    ],
+    "requirements": [
+      "Memiliki pengalaman 3+ tahun sebagai Software Developer (lebih diutamakan)",
+      "Berpengalaman memimpin tim developer atau menjadi technical reference dalam tim.",
+      "Menguasai konsep arsitektur software (Clean Architecture, Hexagonal Architecture, atau sejenisnya).",
+      "Mampu merancang scalable, maintainable, dan high-performance system architecture.",
+      "Memahami prinsip SOLID, design pattern, dan best practice software engineering.",
+      "Berpengalaman dalam melakukan code review dan menjaga standar kualitas kode.",
+      "Memiliki kemampuan problem solving yang kuat untuk kasus teknis kompleks.",
+      "Terbiasa melakukan refactoring dan improvement terhadap legacy system.",
+      "Kuat dalam mentoring dan coaching developer (technical guidance & career growth).",
+      "Mampu memberikan feedback konstruktif dan membangun budaya engineering yang sehat.",
+      "Memahami CI/CD, version control (Git), dan workflow kolaborasi tim.",
+      "Memiliki kemampuan komunikasi yang baik untuk menjelaskan konsep teknis ke non-teknis."
+    ],
+    "link": "https://dealls.com/en/loker/software-developer-lead-2~ordoapps",
+    "source": "Dealls",
+    "scraped_at": "2026-03-10 10:31:23"
+  },
+  {
+    "title": "Software Development Engineer in Test",
+    "company": "Dealls (YC W22)",
+    "location": "On-site • Jakarta Selatan",
+    "salary": "N/A",
+    "job_type": "Contract",
+    "description": [
+      "Build and maintain automation frameworks for API and UI testing.",
+      "Write testable Golang utilities and helpers for mocks, stubs, and data generators.",
+      "Collaborate with developers to integrate quality early in the development process (shift-left testing).",
+      "Contribute to CI/CD pipelines with test hooks and static analysis tooling.",
+      "Drive test coverage across codebases and measure/report quality metrics."
+    ],
+    "requirements": [
+      "Experience writing test frameworks and tools from scratch.",
+      "Familiarity with Playwright, Cypress, or Puppeteer.",
+      "Experience testing APIs, databases, and distributed systems.",
+      "Understanding of CI/CD using GitHub Actions.",
+      "Bonus: knowledge of gRPC, load testing, or contract testing."
+    ],
+    "link": "https://dealls.com/en/loker/software-development-engineer-in-test-2~dealls-yc-w22",
+    "source": "Dealls",
+    "scraped_at": "2026-03-10 10:31:30"
+  },
+  {
+    "title": "Software Developer (Oracle Netsuite)",
+    "company": "Serial",
+    "location": "On-site • Jakarta Barat",
+    "salary": "N/A",
+    "job_type": "N/A",
+    "description": [
+      "Develop, customize, and maintain Oracle NetSuite based on business requirements.",
+      "Build and manage NetSuite customizations.",
+      "Integrate NetSuite with third-party systems.",
+      "Analyze user requirements and translate them into technical solutions.",
+      "Troubleshoot system issues, perform bug fixes, and improve system performance.",
+      "Prepare technical documentation and user guides.",
+      "Collaborate with internal teams to ensure data accuracy and process alignment.",
+      "Support UAT (User Acceptance Testing) and deployment of new features.",
+      "Ensure system security, stability, and compliance with best practices."
+    ],
+    "requirements": [
+      "Minimum 2–3 years of experience as a Software Developer or ERP Developer in retail or FMCG industries.",
+      "Hands-on experience with Oracle NetSuite (implementation, customization, or support).",
+      "Strong knowledge of SuiteScript (JavaScript-based), workflows, and NetSuite configurations.",
+      "Experience with system integrations using APIs.",
+      "Understanding of ERP concepts and business processes, especially finance and accounting, is a plus.",
+      "Strong analytical and problem-solving skills.",
+      "Ability to communicate effectively with both technical and non-technical stakeholders.",
+      "Detail-oriented, proactive, and responsible."
+    ],
+    "link": "https://dealls.com/en/loker/software-development-oracle-netsuite~serial",
+    "source": "Dealls",
+    "scraped_at": "2026-03-10 10:31:37"
+  },
+  {
+    "title": "Lead Software Development Engineer in Test (SDET)",
+    "company": "PT. Inovasi Anak Indonesia - PARKEE",
+    "location": "On-site • Jakarta Pusat",
+    "salary": "N/A",
+    "job_type": "Contract",
+    "description": [
+      "Review requirements, specifications and technical design documents to provide timely and meaningful feedback;",
+      "Create detailed, comprehensive and well-structured test plans and test cases;",
+      "Estimate, prioritize, plan and coordinate testing activities;",
+      "Experienced with a variety of different testing techniques such as Automated Testing;",
+      "Design, develop and execute automation scripts using open source tools;",
+      "Identify, record, document thoroughly and track bugs;",
+      "Perform thorough regression testing when bugs are resolved;",
+      "Develop and apply testing processes for new and existing products to meet client needs;",
+      "Liaise with internal teams (e.g. developers and product managers) to identify system requirements;",
+      "Monitor debugging process results;",
+      "Investigate the causes of non-conforming software and train users to implement solutions;",
+      "Track quality assurance metrics, like defect densities and open defect counts;",
+      "Stay up-to-date with new testing tools and test strategies."
+    ],
+    "requirements": [
+      "BS/MS degree in Computer Science, Engineering or a related subject",
+      "Must have experience working with Automation testing min. 3 years of experiences",
+      "Have knowledge with Robot Framework, Python and Cypress is a plus",
+      "Proven work experience in software quality assurance automation;",
+      "Strong knowledge of software QA methodologies, tools and processes;",
+      "Experience in writing clear, concise and comprehensive test plans and test cases;",
+      "Hands-on experience with both white box and black box testing;",
+      "Hands-on experience with automated testing tools;",
+      "Solid knowledge of SQL and scripting;",
+      "Experience working in an Agile/Scrum development process;",
+      "Ready to work in fast paced environment",
+      "Love to Explore new things"
+    ],
+    "link": "https://dealls.com/en/loker/software-development-engineer-in-test-6~pt-inovasi-anak-indonesia-parkee",
+    "source": "Dealls",
+    "scraped_at": "2026-03-10 10:31:43"
+  },
+  {
+    "title": "Junior Software Developer",
+    "company": "Mitramas Infosys Global",
+    "location": "On-site • Jakarta Selatan",
+    "salary": "N/A",
+    "job_type": "Contract",
+    "description": [
+      "Develop, modify, enhance, and maintain applications in accordance with standards and requirements applicable to the Client.",
+      "Submit regular reports on the implementation and progress of application system maintenance.",
+      "Prepare and maintain technical documentation related to application system maintenance in compliance with the Client’s standards.",
+      "Perform system maintenance and risk mitigation, including technical and scheduling risks.",
+      "Conduct data migration from existing applications to newly developed or prepared applications.",
+      "Assist in implementing UI/UX for application modules based on user requirements.",
+      "Troubleshoot technical issues and identify necessary system modifications."
+    ],
+    "requirements": [
+      "Minimum Bachelor’s or Master’s Degree (S1/S2) in Informatics Engineering, Information Systems, Information Management, Computer Science, or a related field.",
+      "Have been involved in projects as a Programmer, with a minimum of 3 (three) years of work experience, proven by an employment reference letter or certificate of employment.",
+      "Possess a Programming Competency Certificate issued by a Government Institution."
+    ],
+    "link": "https://dealls.com/en/loker/junior-software-developer~mitramas-infosys-global",
+    "source": "Dealls",
+    "scraped_at": "2026-03-10 10:31:52"
+  },
+  {
+    "title": "Konrad",
+    "company": "Apply now",
+    "location": "Soon",
+    "salary": "IDR 120,000,000 - IDR 150,000,000",
+    "job_type": "Full time",
+    "summary": "A technology consultancy is seeking an entry-level Mobile Developer to join their team in Indonesia, Papua. The role involves developing high-performance mobile applications for iOS and Android platforms. Ideal candidates should have a B.Tech in a related field and openness to learning both platforms. The position emphasizes collaboration with team members, proactive communication, and a commitment to quality work. Join a dynamic environment that fosters innovation and growth.",
+    "qualifications": [
+      "B.Tech or BE in relevant field.",
+      "Understanding of the mobile application development lifecycle.",
+      "Basic knowledge of mobile UI implementation."
+    ],
+    "responsibilities": [
+      "Develop maintainable, testable, and high-performance mobile applications.",
+      "Participate in code reviews and conduct thorough testing.",
+      "Research emerging technologies and share insights.",
+      "Communicate effectively with team members."
+    ],
+    "skills": [
+      "Mobile application architecture understanding",
+      "Knowledge of iOS/Android frameworks",
+      "Knowledge of REST APIs",
+      "Familiarity with Objective-C",
+      "Familiarity with Swift",
+      "Familiarity with Java",
+      "Familiarity with Kotlin",
+      "Knowledge of MVVM",
+      "Knowledge of MVP",
+      "Knowledge of MVC",
+      "Strong interpersonal skills",
+      "Proactive approach"
+    ],
+    "tools": [],
+    "education": [
+      "B.Tech in Computer Application",
+      "B.Tech in Computer Science",
+      "BE in Electronics and Communication Engineering",
+      "Bachelor's of Technology",
+      "Computer Science and Engineering"
+    ],
+    "link": "https://www.jobleads.com/id/job/konrad--soon--ec077ccbf318da969b2ed72ab60e035a8",
+    "source": "JobLeads",
+    "scraped_at": "2026-03-10 10:32:10"
+  },
+  {
+    "title": "Backend Engineer - Python (SDE 2)",
+    "company": "Apply now",
+    "location": "Daerah Khusus Ibukota Jakarta",
+    "salary": "IDR 200,000,000 - IDR 300,000,000",
+    "job_type": "Full time",
+    "summary": "A leading fintech company in Jakarta is seeking a Software Developer to design and implement product features, collaborate with various teams, and improve system components in an agile environment. The ideal candidate should have a degree in Computer Science and at least 3 years of relevant experience, with strong skills in programming languages such as Python, Java, or C++. Familiarity with cloud systems and microservices architecture is preferred. A positive team spirit is essential.",
+    "qualifications": [
+      "3+ years of working experience in the Software industry.",
+      "Strong logical and innovative thinking with troubleshooting skills.",
+      "Experience working with cloud-based systems is a plus."
+    ],
+    "responsibilities": [
+      "Design and implement product features and functionality.",
+      "Gather and understand requirements from various teams.",
+      "Write high quality, maintainable code."
+    ],
+    "skills": [
+      "Object Oriented Programming",
+      "Troubleshooting skills",
+      "Data Structures",
+      "Algorithms",
+      "Microservices architecture",
+      "Team collaboration"
+    ],
+    "tools": [
       "Python",
-      "Tableau",
-      "Data Visualization",
-      "Data Analysis",
-      "Power BI",
-      "Microsoft Excel",
-      "Statistics",
-      "SQL"
+      "Java",
+      "C++",
+      "AWS",
+      "GCP",
+      "Linux"
     ],
-    "requirements": [
-      "Kerja di kantor",
-      "1 - 3 tahun pengalaman",
-      "Minimal Sarjana (S1)"
+    "education": [
+      "B.S, M.S, and/or PhD in Computer Science"
     ],
-    "link": "https://glints.com/id/opportunities/jobs/data-analyst/66a3a603-c4cb-4bcb-91e5-8b3185a66ef0?utm_referrer=explore&traceInfo=b329952f-dbba-4f45-b768-6fd0bcfbb1e8",
-    "scraped_at": "2026-03-07 16:55:35"
+    "link": "https://www.jobleads.com/id/job/backend-engineer-python-sde-2--daerah-khusus-ibukota-jakarta--e6c4cc2f3df098f38bf4c21aba6b78894",
+    "source": "JobLeads",
+    "scraped_at": "2026-03-10 10:32:15"
   },
   {
-    "title": "Data Analyst",
-    "company": "PT Habbie Bangun Aromatik (Habbie Aromatic)",
-    "location": "N/A",
+    "title": "Customer Solutions Engineer, gTech Ads Large Customer Sales",
+    "company": "Apply now",
+    "location": "Pasir Panjang",
+    "salary": "IDR 200,000,000 - IDR 300,000,000",
+    "job_type": "Full time",
+    "summary": "A research and innovation organization is looking for a skilled professional to provide solutions to clients in Jambi, Indonesia. The role involves working with technical implementations, ensuring compliance with data policies, and developing expertise in industry trends. Successful candidates should have a Bachelor's in Engineering or Computer Science and experience with web technologies and programming. Fluency in English is necessary, while Mandarin or Vietnamese is a plus.",
+    "qualifications": [
+      "Bachelor’s degree in Engineering, Computer Science, or equivalent practical experience.",
+      "Experience working with client-side web technologies (HTML, CSS, JavaScript, HTTP).",
+      "Experience coding with one or more programming languages (Java, C/C++, Python)."
+    ],
+    "responsibilities": [
+      "Work with clients to understand their objectives and issues, identify gaps, and surface solutions.",
+      "Design and implement compliant solutions for client needs.",
+      "Develop subject matter expertise in trending spaces."
+    ],
     "skills": [
-      "Data Visualization",
-      "Data Analysis",
-      "IBM SPSS",
-      "Microsoft Excel",
-      "Statistics"
+      "Client-side web technologies",
+      "Programming languages (Java, C/C++, Python)",
+      "Troubleshooting technical issues",
+      "Fluent English communication"
     ],
-    "requirements": [
-      "Kerja di kantor",
-      "1 - 3 tahun pengalaman",
-      "Minimal Sarjana (S1)"
+    "tools": [
+      "Database technologies (SQL, NoSQL)",
+      "Cloud technologies"
     ],
-    "link": "https://glints.com/id/opportunities/jobs/data-analyst/89bce727-1aae-4095-bfb6-e74c2933d1d3?utm_referrer=explore&traceInfo=b329952f-dbba-4f45-b768-6fd0bcfbb1e8",
-    "scraped_at": "2026-03-07 16:55:44"
+    "education": [
+      "Bachelor’s degree in Engineering, Computer Science, or related field"
+    ],
+    "link": "https://www.jobleads.com/id/job/customer-solutions-engineer-gtech-ads-large-customer-sales-english-singapore-or-ho-chi-min--pasir-panjang--e321ae6c79573a36a93313f9c54e60b8e",
+    "source": "JobLeads",
+    "scraped_at": "2026-03-10 10:32:17"
   },
   {
-    "title": "Data Analyst",
-    "company": "PT Sigma Digital Nusantara",
-    "location": "N/A",
+    "title": "Backend Engineer Python SDE 1",
+    "company": "Apply now",
+    "location": "Daerah Khusus Ibukota Jakarta",
+    "salary": "IDR 422,797,000 - IDR 676,476,000",
+    "job_type": "Full time",
+    "summary": "A leading fintech company in Jakarta seeks a Software Engineer to design and implement innovative product features. The ideal candidate will have a degree in Computer Science and 2+ years of experience in the software industry. Proficiency in at least one programming language such as Python, Java, or C++ is required along with a strong understanding of data structures and algorithms. The position offers the opportunity to work in an agile environment and collaborate with cross-functional teams.",
+    "qualifications": [
+      "2+ years of working experience in the Software industry.",
+      "Strong logical and innovative thinking, troubleshooting skills.",
+      "Able to assess business needs and reflect value into product design."
+    ],
+    "responsibilities": [
+      "Design and implement product features for various FinAccel/Kredivo services.",
+      "Work with teams to gather requirements and deliver scalable solutions.",
+      "Write high quality, maintainable code.",
+      "Own parts of the system and improve them in an agile environment.",
+      "Benchmark, load test, diagnose problems, and create solutions.",
+      "Research and implement modern frameworks and technologies."
+    ],
     "skills": [
-      "Data Visualization",
-      "Data Analysis",
-      "SQL"
+      "Object Oriented Programming",
+      "Data Structures",
+      "Algorithms",
+      "Python",
+      "Java",
+      "C++",
+      "Microservices Architecture",
+      "HTTP",
+      "Web Services",
+      "OAuth",
+      "Restful APIs",
+      "Linux Environment",
+      "AWS",
+      "GCP",
+      "Teamwork",
+      "Communication Skills",
+      "Attention to Detail"
     ],
-    "requirements": [
-      "Kerja di kantor",
-      "1 - 3 tahun pengalaman",
-      "Minimal Sarjana (S1)"
+    "tools": [],
+    "education": [
+      "B.S., M.S., and/or PhD in Computer Science or equivalent"
     ],
-    "link": "https://glints.com/id/opportunities/jobs/data-analyst/87bfe8ff-86d6-41f0-a1c4-1730d92424fc?utm_referrer=explore&traceInfo=b329952f-dbba-4f45-b768-6fd0bcfbb1e8",
-    "scraped_at": "2026-03-07 16:55:52"
+    "link": "https://www.jobleads.com/id/job/backend-engineer-python-sde-1--daerah-khusus-ibukota-jakarta--e4a03533f2ece78e950994ac8d7b5c3c3",
+    "source": "JobLeads",
+    "scraped_at": "2026-03-10 10:32:21"
+  },
+  {
+    "title": "Backend Engineer - Python (SDE 2)",
+    "company": "Apply now",
+    "location": "Daerah Khusus Ibukota Jakarta",
+    "salary": "IDR 676,475,000 - IDR 1,014,714,000",
+    "job_type": "Full time",
+    "summary": "A leading fintech company in Jakarta is seeking a Software Developer to design and implement product features for various services. The role requires strong expertise in programming languages such as Python, Java, or C++, along with a solid understanding of object-oriented principles and cloud systems. Candidates should have a B.S, M.S, or PhD in Computer Science and at least 3 years of experience in software development. The position offers an opportunity to work in an agile environment with a focus on continuous improvement.",
+    "qualifications": [
+      "3+ years of working experience in the Software industry.",
+      "Strong understanding of Data Structures and Computer Science fundamentals.",
+      "Experience with cloud-based systems and infrastructure services is a plus."
+    ],
+    "responsibilities": [
+      "Design and implement product features for various services.",
+      "Work with teams to understand requirements and deliver solutions.",
+      "Research and implement modern frameworks and technologies."
+    ],
+    "skills": [
+      "Object Oriented Programming",
+      "Data Structures",
+      "Algorithms",
+      "Troubleshooting",
+      "Communication",
+      "Teamwork",
+      "Attention to details"
+    ],
+    "tools": [
+      "Python",
+      "Java",
+      "C++",
+      "Linux",
+      "AWS",
+      "GCP"
+    ],
+    "education": [
+      "B.S, M.S, or PhD in Computer Science"
+    ],
+    "link": "https://www.jobleads.com/id/job/backend-engineer-python-sde-2--daerah-khusus-ibukota-jakarta--e2127cac05d91ca29f25dfb570fd94d91",
+    "source": "JobLeads",
+    "scraped_at": "2026-03-10 10:32:25"
   }
 ]
