@@ -21,18 +21,18 @@ def run():
     # switch_platform_delay()
 
     print("--- Scraping Tech in Asia ---")
-    jobs_tia = scrape_techinasia(page, max_jobs=3)
+    jobs_tia = scrape_techinasia(page, max_jobs=50)
     all_jobs.extend(jobs_tia)
 
 
     print("--- Scraping Kalibrr ---")
-    jobs_kalibrr = scrape_kalibrr(page, max_jobs=40)
+    jobs_kalibrr = scrape_kalibrr(page, max_jobs=50)
     all_jobs.extend(jobs_kalibrr)
 
     switch_platform_delay()
 
     print("--- Scraping Karir ---")
-    jobs_karir = scrape_karir(page, max_jobs=15)
+    jobs_karir = scrape_karir(page, max_jobs=50)
     all_jobs.extend(jobs_karir)
 
     switch_platform_delay()
