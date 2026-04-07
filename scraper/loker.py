@@ -1,17 +1,42 @@
+"""
+Loker.id Scraper Module
+-----------------------
+Modul ini menangani ekstraksi data dari platform Loker.id.
+Strategi:
+1. Navigasi berbasis URL pagination untuk kategori Information Technology.
+2. Ekstraksi link detail menggunakan kombinasi CSS Selector dan XPath parent traversal.
+3. Parsing data terstruktur dari layout grid menggunakan helper function berbasis label text.
+
+"""
+
 import random
 import time
 from playwright.sync_api import Page
 
 def human_delay(min_sec=2, max_sec=5):
+    """
+    Memberikan jeda waktu acak untuk mensimulasikan aktivitas browsing manusia.
+    """
     time.sleep(random.uniform(min_sec, max_sec))
 
 def scrape_loker(page: Page, max_jobs=5):
+    """
+    Fungsi utama untuk mengambil lowongan kerja IT dari Loker.id.
+
+    Args:
+        page (Page): Instance halaman Playwright.
+        max_jobs (int): Batas maksimal lowongan yang ingin diambil.
+
+    Returns:
+        list[dict]: List berisi data lowongan terstruktur.
+    """
+
     all_results = []
     base_url = "https://www.loker.id"
     page_num = 1
 
     while len(all_results) < max_jobs:
-
+        # Penanganan URL untuk halaman pertama vs halaman berikutnya
         if page_num == 1:
             start_url = f"{base_url}/lowongan-kerja/information-technology"
         else:
@@ -23,6 +48,7 @@ def scrape_loker(page: Page, max_jobs=5):
             page.goto(start_url, wait_until="networkidle")
             page.wait_for_timeout(2000)
 
+            # Ekstraksi URL: Mencari H3 di dalam kartu, lalu naik ke elemen <a> pembungkusnya
             job_links = page.locator("article.card h3").locator("xpath=./parent::a").all()
             job_urls = []
 
@@ -49,23 +75,31 @@ def scrape_loker(page: Page, max_jobs=5):
                     page.goto(url, wait_until="domcontentloaded")
                     page.wait_for_timeout(2000)
 
+                    # Selektor untuk area informasi grid (Lokasi, Gaji, dll)
                     info_grid = page.locator("div.grid-cols-2, div.grid-cols-1.gap-y-3")
 
                     def get_grid_value(label_text):
+                        """
+                        Helper function untuk mengambil nilai dari grid berdasarkan teks label.
+                        Mencari div yang mengandung label tertentu dan mengambil teks nilainya.
+                        """
                         container = info_grid.locator(f"div:has(div.font-bold:has-text('{label_text}'))").first
                         if container.count() > 0:
                             full_text = container.inner_text()
+                            # Memisahkan label dan nilai berdasarkan baris baru
                             parts = [p.strip() for p in full_text.split('\n') if p.strip()]
                             if len(parts) > 1:
                                 return parts[-1]
                             return parts[0] if parts else "N/A"
                         return "N/A"
 
+                    # Ekstraksi data metadata menggunakan helper
                     location = get_grid_value("Lokasi")
                     job_type = get_grid_value("Tipe Pekerjaan")
                     education = get_grid_value("Pendidikan")
                     salary = get_grid_value("Gaji")
 
+                    # Ekstraksi Judul dan Perusahaan
                     title = page.locator("h1.title").first.inner_text().strip() if page.locator("h1.title").count() > 0 else "N/A"
 
                     company = "N/A"
@@ -73,18 +107,22 @@ def scrape_loker(page: Page, max_jobs=5):
                     if company_loc.count() > 0:
                         company = company_loc.inner_text().strip()
 
+                    # Ekstraksi konten panjang (Description, Responsibilities, Requirements)
+                    # Loker.id menggunakan class 'prose' untuk blok teks utama
                     sections = page.locator("div.prose").all_inner_texts()
 
                     description = [s.strip() for s in sections[0].split('\n') if s.strip()] if len(sections) > 0 else []
                     responsibilities = [s.strip() for s in sections[1].split('\n') if s.strip()] if len(sections) > 1 else []
                     requirements = [s.strip() for s in sections[2].split('\n') if s.strip()] if len(sections) > 2 else []
 
+                    # Ekstraksi Keahlian (Skills) yang ditampilkan dalam bentuk badge/tag
                     skills = []
                     skill_header = page.locator("h2:has-text('Keahlian yang dibutuhkan')").first
                     if skill_header.count() > 0:
                         skill_container = page.locator("h2:has-text('Keahlian') + div")
                         skills = [s.strip() for s in skill_container.locator(".badge, .badge-small").all_inner_texts() if s.strip()]
 
+                    # Menyusun data ke dalam dictionary gabungan
                     all_results.append({
                         "title": title,
                         "company": company,
@@ -107,6 +145,7 @@ def scrape_loker(page: Page, max_jobs=5):
                 except:
                     continue
 
+            # Increment halaman untuk pagination
             page_num += 1
             human_delay()
 
