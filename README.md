@@ -1,1 +1,109 @@
-# HireScope-Scraper
+# Multi-Platform Job Scraper (Playwright)
+
+Sistem _automated web scraping_ yang dirancang untuk mengumpulkan data lowongan kerja dari berbagai platform populer di Indonesia secara efisien. Menggunakan **Playwright** untuk menangani rendering JavaScript dan bypass konten dinamis.
+
+## 🚀 Platform yang Didukung
+
+Proyek ini memiliki modul khusus untuk setiap platform:
+
+- **Tech in Asia** (`scraper/techinasia.py`) - Menggunakan kombinasi Sitemap XML & DOM.
+- **Kalibrr** (`scraper/kalibrr.py`)
+- **Karir.com** (`scraper/karir.py`)
+- **Loker.id** (`scraper/loker.py`)
+- **Dealls** (`scraper/dealls.py`)
+- **JobLeads** (`scraper/jobleads.py`)
+
+## 🛠️ Persyaratan Sistem
+
+1. **Python 3.8+**
+2. **Pip** (Python Package Installer)
+
+## 📦 Instalasi
+
+1. **Clone Repositori**
+
+    ```bash
+    git clone [https://github.com/F4E12/HireScope-Scraper.git](https://github.com/F4E12/HireScope-Scraper.git)
+    cd HireScope-Scraper
+    ```
+
+    Install Library Utama
+
+    ```bash
+
+    pip install -r requirements.txt
+    ```
+
+    Install Browser Engine
+    Playwright membutuhkan browser Chromium untuk berjalan:
+
+    ```bash
+
+    playwright install chromium
+    ```
+
+### 📂 Struktur Proyek
+
+```Plaintext
+
+.
+├── core/
+│ └── browser.py # Inisialisasi & konfigurasi Playwright
+├── scraper/
+│ ├── **init**.py # Menjadikan folder sebagai module
+│ ├── dealls.py
+│ ├── glints.py
+│ ├── jobleads.py
+│ ├── kalibrr.py
+│ ├── karir.py
+│ ├── loker.py
+│ └── techinasia.py
+├── main.py # Entry point utama aplikasi
+└── requirements.txt # Daftar dependencies
+```
+
+### 📖 Cara Penggunaan
+
+Cukup jalankan perintah berikut untuk mengeksekusi semua scraper yang aktif di main.py:
+
+```Bash
+
+python main.py
+```
+
+Konfigurasi
+
+Anda dapat menyesuaikan jumlah data yang diambil dengan mengubah parameter max_jobs pada pemanggilan fungsi di main.py:
+
+```Python
+
+# Contoh modifikasi di main.py
+
+jobs_loker = scrape_loker(page, max_jobs=20)
+```
+
+### 🛡️ Mekanisme Anti-Bot
+
+Proyek ini dilengkapi dengan fungsi human_delay() di setiap modul untuk mensimulasikan perilaku pengguna asli dengan:
+
+    Memberikan jeda waktu acak (randomized sleep).
+
+    Simulasi scrolling halaman.
+
+    Menunggu network idle sebelum melakukan ekstraksi.
+
+### 📊 Output Data
+
+Hasil scraping dikumpulkan dalam bentuk list objek JSON dengan skema (menyesuaikan platform):
+
+    title: Posisi pekerjaan.
+
+    company: Nama perusahaan.
+
+    location: Lokasi (dan tipe kerja seperti Remote/On-site).
+
+    skills: Daftar keahlian yang dibutuhkan.
+
+    link: URL detail lowongan.
+
+    scraped_at: Timestamp waktu pengambilan data.
