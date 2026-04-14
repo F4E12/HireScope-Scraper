@@ -1,6 +1,9 @@
 import json
 
 from core.browser import start_browser
+from scraper.company.bca import scrape_bca
+from scraper.company.blibli import scrape_blibli
+from scraper.company.kalbe import scrape_kalbe
 from scraper.dealls import scrape_dealls
 from scraper.glints import scrape_glints
 from scraper.jobleads import scrape_jobleads
@@ -33,45 +36,63 @@ def run():
 
     # switch_platform_delay()
 
-    print("--- Scraping Tech in Asia ---")
-    jobs_tia = scrape_techinasia(page, max_jobs=50)
-    all_jobs.extend(jobs_tia)
+    # print("--- Scraping Tech in Asia ---")
+    # jobs_tia = scrape_techinasia(page, max_jobs=50)
+    # all_jobs.extend(jobs_tia)
 
 
-    print("--- Scraping Kalibrr ---")
-    jobs_kalibrr = scrape_kalibrr(page, max_jobs=50)
-    all_jobs.extend(jobs_kalibrr)
+    # print("--- Scraping Kalibrr ---")
+    # jobs_kalibrr = scrape_kalibrr(page, max_jobs=50)
+    # all_jobs.extend(jobs_kalibrr)
 
-    switch_platform_delay()
+    # switch_platform_delay()
 
-    print("--- Scraping Karir ---")
-    jobs_karir = scrape_karir(page, max_jobs=50)
-    all_jobs.extend(jobs_karir)
+    # print("--- Scraping Karir ---")
+    # jobs_karir = scrape_karir(page, max_jobs=50)
+    # all_jobs.extend(jobs_karir)
 
-    switch_platform_delay()
+    # switch_platform_delay()
 
-    print("--- Scraping Loker.id ---")
-    jobs_loker = scrape_loker(page, max_jobs=50)
-    all_jobs.extend(jobs_loker)
+    # print("--- Scraping Loker.id ---")
+    # jobs_loker = scrape_loker(page, max_jobs=50)
+    # all_jobs.extend(jobs_loker)
 
-    switch_platform_delay()
+    # switch_platform_delay()
 
-    print("--- Scraping Dealls ---")
-    jobs_dealls = scrape_dealls(page, max_jobs=50)
-    all_jobs.extend(jobs_dealls)
+    # print("--- Scraping Dealls ---")
+    # jobs_dealls = scrape_dealls(page, max_jobs=50)
+    # all_jobs.extend(jobs_dealls)
 
-    switch_platform_delay()
+    # switch_platform_delay()
 
-    print("--- Scraping JobLeads ---")
-    jobs_jobleads = scrape_jobleads(page, max_jobs=50)
-    all_jobs.extend(jobs_jobleads)
+    # print("--- Scraping JobLeads ---")
+    # jobs_jobleads = scrape_jobleads(page, max_jobs=50)
+    # all_jobs.extend(jobs_jobleads)
+    
+    # switch_platform_delay()
+    
+    # print("--- Scraping BCA ---")
+    # jobs_bca = scrape_bca(page, max_jobs=50)
+    # all_jobs.extend(jobs_bca)
+
+    # switch_platform_delay()
+
+    # print("--- Scraping BLIBLI ---")
+    # jobs_blibli = scrape_blibli(page, max_jobs=50)
+    # all_jobs.extend(jobs_blibli)
+    
+    # switch_platform_delay()
+
+    print("--- Scraping kalbe ---")
+    jobs_kalbe = scrape_kalbe(page, max_jobs=50)
+    all_jobs.extend(jobs_kalbe)
 
     # Cleanup: Menutup browser setelah semua selesai
     browser.close()
     p.stop()
 
     # Simpan hasil gabungan ke dalam folder data
-    with open("data/jobleads.json", "w", encoding="utf-8") as f:
+    with open("data/kalbe.json", "w", encoding="utf-8") as f:
         json.dump(all_jobs, f, indent=2, ensure_ascii=False)
 
     print("[+] Selesai!")
