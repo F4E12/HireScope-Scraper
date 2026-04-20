@@ -8,6 +8,7 @@ from scraper.dealls import scrape_dealls
 from scraper.glints import scrape_glints
 from scraper.jobleads import scrape_jobleads
 from scraper.loker import scrape_loker
+from scraper.remotejobs import scrape_remotejobs
 from scraper.techinasia import scrape_techinasia
 from scraper.kalibrr import scrape_kalibrr
 from scraper.karir import scrape_karir
@@ -83,16 +84,22 @@ def run():
     
     # switch_platform_delay()
 
-    print("--- Scraping kalbe ---")
-    jobs_kalbe = scrape_kalbe(page, max_jobs=50)
-    all_jobs.extend(jobs_kalbe)
+    # print("--- Scraping kalbe ---")
+    # jobs_kalbe = scrape_kalbe(page, max_jobs=50)
+    # all_jobs.extend(jobs_kalbe)
+
+    # switch_platform_delay()
+    
+    print("--- Scraping remote ---")
+    jobs_remote = scrape_remotejobs(page, max_jobs=50)
+    all_jobs.extend(jobs_remote)
 
     # Cleanup: Menutup browser setelah semua selesai
     browser.close()
     p.stop()
 
     # Simpan hasil gabungan ke dalam folder data
-    with open("data/kalbe.json", "w", encoding="utf-8") as f:
+    with open("data/remotejobs.json", "w", encoding="utf-8") as f:
         json.dump(all_jobs, f, indent=2, ensure_ascii=False)
 
     print("[+] Selesai!")
