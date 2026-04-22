@@ -1,3 +1,12 @@
+"""
+JobLeads Scraper Module
+-----------------------
+Modul ini menangani ekstraksi data dari JobLeads. 
+Strategi: Menggunakan 'Preview Panel' (mengklik daftar lowongan di kiri 
+dan mengambil detail yang muncul di panel kanan) untuk efisiensi navigasi.
+
+"""
+
 import random
 import time
 from playwright.sync_api import Page
