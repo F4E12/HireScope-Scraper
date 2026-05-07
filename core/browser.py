@@ -5,8 +5,11 @@ def start_browser():
     p = sync_playwright().start()
 
     browser = p.chromium.launch(
-        headless=False,
-        args=["--disable-blink-features=AutomationControlled"]
+        headless=True,
+        args=["--disable-blink-features=AutomationControlled", 
+              '--no-sandbox', 
+            '--disable-setuid-sandbox',
+            '--disable-dev-shm-usage']
     )
 
     context = browser.new_context(

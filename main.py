@@ -14,6 +14,8 @@ from scraper.techinasia import scrape_techinasia
 from scraper.kalibrr import scrape_kalibrr
 from scraper.karir import scrape_karir
 import time
+import os
+import requests
 
 def run():
     """
@@ -49,9 +51,9 @@ def run():
 
     # switch_platform_delay()
 
-    # print("--- Scraping Karir ---")
-    # jobs_karir = scrape_karir(page, max_jobs=50)
-    # all_jobs.extend(jobs_karir)
+    print("--- Scraping Karir ---")
+    jobs_karir = scrape_karir(page, max_jobs=50)
+    all_jobs.extend(jobs_karir)
 
     # switch_platform_delay()
 
@@ -97,19 +99,49 @@ def run():
     
     # switch_platform_delay()
     
-    print("--- Scraping remote ---")
-    jobs_gulftalent = scrape_gulftalent(page, max_jobs=26)
-    all_jobs.extend(jobs_gulftalent)
+    # print("--- Scraping remote ---")
+    # jobs_gulftalent = scrape_gulftalent(page, max_jobs=5)
+    # all_jobs.extend(jobs_gulftalent)
 
     # Cleanup: Menutup browser setelah semua selesai
     browser.close()
     p.stop()
 
     # Simpan hasil gabungan ke dalam folder data
-    with open("data/gulftalent.json", "w", encoding="utf-8") as f:
+    with open("data/jobs_combined.json", "w", encoding="utf-8") as f:
         json.dump(all_jobs, f, indent=2, ensure_ascii=False)
 
     print("[+] Selesai!")
+
+def upload_json_to_api():
+    file_path = 'data/jobs_combined.json'
+    # URL dashboard (gunakan nama service di docker-compose)
+    api_url = os.getenv('DASHBOARD_URL', 'http://dashboard:3000') + "/api/admin/import"
+    api_key = os.getenv('SCRAPER_API_KEY') # Ambil dari env
+
+    if not os.path.exists(file_path):
+        print("File tidak ditemukan.")
+        return
+
+    # Menyiapkan headers dan file untuk multipart/form-data
+    headers = {
+        'x-api-key': api_key
+    }
+    
+    # Sesuai logic Next.js kamu yang menerima 'table' dan 'file'
+    data = { 'table': 'jobs' } # Ganti dengan nama tabel yang valid
+    files = {
+        'file': ('jobs_combined.json', open(file_path, 'rb'), 'application/json')
+    }
+
+    try:
+        response = requests.post(api_url, headers=headers, data=data, files=files)
+        if response.status_code == 200:
+            print("Upload berhasil:", response.json())
+        else:
+            print(f"Upload gagal ({response.status_code}):", response.text)
+    except Exception as e:
+        print(f"Terjadi error: {e}")
 
 def switch_platform_delay():
     """
@@ -122,3 +154,4 @@ def switch_platform_delay():
 
 if __name__ == "__main__":
     run()
+    upload_json_to_api()
