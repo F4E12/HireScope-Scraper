@@ -115,31 +115,34 @@ def run():
 
 def upload_json_to_api():
     file_path = 'data/jobs_combined.json'
-    # URL dashboard (gunakan nama service di docker-compose)
-    api_url = os.getenv('DASHBOARD_URL', 'http://dashboard:3000') + "/api/admin/import"
-    api_key = os.getenv('SCRAPER_API_KEY') # Ambil dari env
+    dashboard_url = os.getenv('DASHBOARD_URL', 'http://dashboard:3000').rstrip('/')
+    api_url = f"{dashboard_url}/api/admin/import"
+    api_key = os.getenv('SCRAPER_API_KEY')
+    import_table = os.getenv('SCRAPER_IMPORT_TABLE', 'jobs_combined')
 
     if not os.path.exists(file_path):
         print("File tidak ditemukan.")
         return
 
-    # Menyiapkan headers dan file untuk multipart/form-data
+    if not api_key:
+        print("SCRAPER_API_KEY belum diset; upload dibatalkan.")
+        return
+
     headers = {
         'x-api-key': api_key
     }
-    
-    # Sesuai logic Next.js kamu yang menerima 'table' dan 'file'
-    data = { 'table': 'jobs' } # Ganti dengan nama tabel yang valid
-    files = {
-        'file': ('jobs_combined.json', open(file_path, 'rb'), 'application/json')
-    }
 
     try:
-        response = requests.post(api_url, headers=headers, data=data, files=files)
-        if response.status_code == 200:
-            print("Upload berhasil:", response.json())
-        else:
-            print(f"Upload gagal ({response.status_code}):", response.text)
+        with open(file_path, 'rb') as payload:
+            data = {'table': import_table}
+            files = {
+                'file': ('jobs_combined.json', payload, 'application/json')
+            }
+            response = requests.post(api_url, headers=headers, data=data, files=files)
+            if response.status_code == 200:
+                print("Upload berhasil:", response.json())
+            else:
+                print(f"Upload gagal ({response.status_code}):", response.text)
     except Exception as e:
         print(f"Terjadi error: {e}")
 
