@@ -17,6 +17,14 @@ import time
 import os
 import requests
 
+MAX_JOBS = int(os.getenv("SCRAPER_MAX_JOBS", "1000000"))
+
+def run_scraper(label, scrape_func, *args, **kwargs):
+    print(f"--- Scraping {label} ---")
+    jobs = scrape_func(*args, max_jobs=MAX_JOBS, **kwargs)
+    switch_platform_delay()
+    return jobs
+
 def run():
     """
     Menjalankan seluruh alur scraping:
@@ -34,74 +42,20 @@ def run():
     # --- Eksekusi Scraper Per Platform ---
     # Setiap fungsi scraper mengembalikan list of dictionaries
 
-    # print("--- Scraping Glints ---")
-    # jobs_glints = scrape_glints(page, "Software Engineer", max_jobs=3)
-    # all_jobs.extend(jobs_glints)
+    print(f"Maximum jobs per source: {MAX_JOBS}")
 
-    # switch_platform_delay()
-
-    # print("--- Scraping Tech in Asia ---")
-    # jobs_tia = scrape_techinasia(page, max_jobs=50)
-    # all_jobs.extend(jobs_tia)
-
-
-    # print("--- Scraping Kalibrr ---")
-    # jobs_kalibrr = scrape_kalibrr(page, max_jobs=50)
-    # all_jobs.extend(jobs_kalibrr)
-
-    # switch_platform_delay()
-
-    print("--- Scraping Karir ---")
-    jobs_karir = scrape_karir(page, max_jobs=50)
-    all_jobs.extend(jobs_karir)
-
-    # switch_platform_delay()
-
-    # print("--- Scraping Loker.id ---")
-    # jobs_loker = scrape_loker(page, max_jobs=50)
-    # all_jobs.extend(jobs_loker)
-
-    # switch_platform_delay()
-
-    # print("--- Scraping Dealls ---")
-    # jobs_dealls = scrape_dealls(page, max_jobs=50)
-    # all_jobs.extend(jobs_dealls)
-
-    # switch_platform_delay()
-
-    # print("--- Scraping JobLeads ---")
-    # jobs_jobleads = scrape_jobleads(page, max_jobs=50)
-    # all_jobs.extend(jobs_jobleads)
-    
-    # switch_platform_delay()
-    
-    # print("--- Scraping BCA ---")
-    # jobs_bca = scrape_bca(page, max_jobs=50)
-    # all_jobs.extend(jobs_bca)
-
-    # switch_platform_delay()
-
-    # print("--- Scraping BLIBLI ---")
-    # jobs_blibli = scrape_blibli(page, max_jobs=50)
-    # all_jobs.extend(jobs_blibli)
-    
-    # switch_platform_delay()
-
-    # print("--- Scraping kalbe ---")
-    # jobs_kalbe = scrape_kalbe(page, max_jobs=50)
-    # all_jobs.extend(jobs_kalbe)
-
-    # switch_platform_delay()
-    
-    # print("--- Scraping remote ---")
-    # jobs_remote = scrape_remotejobs(page, max_jobs=100)
-    # all_jobs.extend(jobs_remote)
-    
-    # switch_platform_delay()
-    
-    # print("--- Scraping remote ---")
-    # jobs_gulftalent = scrape_gulftalent(page, max_jobs=5)
-    # all_jobs.extend(jobs_gulftalent)
+    all_jobs.extend(run_scraper("Glints", scrape_glints, page, "Software Engineer"))
+    all_jobs.extend(run_scraper("Tech in Asia", scrape_techinasia, page))
+    all_jobs.extend(run_scraper("Kalibrr", scrape_kalibrr, page))
+    all_jobs.extend(run_scraper("Karir", scrape_karir, page))
+    all_jobs.extend(run_scraper("Loker.id", scrape_loker, page))
+    all_jobs.extend(run_scraper("Dealls", scrape_dealls, page))
+    all_jobs.extend(run_scraper("JobLeads", scrape_jobleads, page))
+    all_jobs.extend(run_scraper("BCA", scrape_bca, page))
+    all_jobs.extend(run_scraper("BLIBLI", scrape_blibli, page))
+    all_jobs.extend(run_scraper("Kalbe", scrape_kalbe, page))
+    all_jobs.extend(run_scraper("RemoteJobs", scrape_remotejobs, page))
+    all_jobs.extend(run_scraper("GulfTalent", scrape_gulftalent, page))
 
     # Cleanup: Menutup browser setelah semua selesai
     browser.close()
