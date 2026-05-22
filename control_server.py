@@ -23,6 +23,7 @@ state = {
 def update_state(**updates):
     with state_lock:
         state.update(updates)
+    print(f"[control] state update: {updates}", flush=True)
 
 
 def snapshot():
@@ -31,6 +32,7 @@ def snapshot():
 
 
 def run_job():
+    print("[control] manual scrape requested; starting background job", flush=True)
     update_state(
         running=True,
         phase="starting",
@@ -45,11 +47,14 @@ def run_job():
 
     try:
         def on_progress(progress):
+            print(f"[control] progress: {progress}", flush=True)
             update_state(**progress)
 
         count = run(on_progress=on_progress)
+        print(f"[control] scraping finished with {count} jobs; uploading", flush=True)
         update_state(phase="uploading", jobs_collected=count)
         upload_json_to_api()
+        print("[control] upload finished; scrape complete", flush=True)
         update_state(
             running=False,
             phase="complete",
@@ -57,6 +62,7 @@ def run_job():
             finished_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         )
     except Exception as exc:
+        print(f"[control] scrape failed: {exc}", flush=True)
         update_state(
             running=False,
             phase="error",
@@ -88,9 +94,11 @@ class Handler(BaseHTTPRequestHandler):
 
         current = snapshot()
         if current["running"]:
+            print("[control] scrape request rejected; job already running", flush=True)
             self.send_json(409, {"error": "Scrape already running", "status": current})
             return
 
+        print("[control] accepted manual scrape request", flush=True)
         thread = threading.Thread(target=run_job, daemon=True)
         thread.start()
         self.send_json(202, {"success": True, "status": snapshot()})
