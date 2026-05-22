@@ -9,4 +9,6 @@ chmod 0644 /etc/cron.d/scraper-cron
 crontab /etc/cron.d/scraper-cron
 touch /var/log/cron.log
 
+python /app/control_server.py &
+
 exec cron -f

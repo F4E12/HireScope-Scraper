@@ -1,0 +1,107 @@
+import json
+import os
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from main import run, upload_json_to_api
+
+state_lock = threading.Lock()
+state = {
+    "running": False,
+    "phase": "idle",
+    "current_source": None,
+    "completed_sources": 0,
+    "total_sources": 0,
+    "jobs_collected": 0,
+    "started_at": None,
+    "finished_at": None,
+    "error": None,
+}
+
+
+def update_state(**updates):
+    with state_lock:
+        state.update(updates)
+
+
+def snapshot():
+    with state_lock:
+        return dict(state)
+
+
+def run_job():
+    update_state(
+        running=True,
+        phase="starting",
+        current_source=None,
+        completed_sources=0,
+        total_sources=0,
+        jobs_collected=0,
+        started_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        finished_at=None,
+        error=None,
+    )
+
+    try:
+        def on_progress(progress):
+            update_state(**progress)
+
+        count = run(on_progress=on_progress)
+        update_state(phase="uploading", jobs_collected=count)
+        upload_json_to_api()
+        update_state(
+            running=False,
+            phase="complete",
+            current_source=None,
+            finished_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        )
+    except Exception as exc:
+        update_state(
+            running=False,
+            phase="error",
+            error=str(exc),
+            finished_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        )
+
+
+class Handler(BaseHTTPRequestHandler):
+    def send_json(self, status, payload):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path != "/status":
+            self.send_json(404, {"error": "Not found"})
+            return
+
+        self.send_json(200, snapshot())
+
+    def do_POST(self):
+        if self.path != "/scrape":
+            self.send_json(404, {"error": "Not found"})
+            return
+
+        current = snapshot()
+        if current["running"]:
+            self.send_json(409, {"error": "Scrape already running", "status": current})
+            return
+
+        thread = threading.Thread(target=run_job, daemon=True)
+        thread.start()
+        self.send_json(202, {"success": True, "status": snapshot()})
+
+    def log_message(self, format, *args):
+        print(f"[control] {self.address_string()} - {format % args}")
+
+
+if __name__ == "__main__":
+    host = os.getenv("SCRAPER_CONTROL_HOST", "0.0.0.0")
+    port = int(os.getenv("SCRAPER_CONTROL_PORT", "8080"))
+    server = ThreadingHTTPServer((host, port), Handler)
+    print(f"Scraper control server listening on {host}:{port}")
+    server.serve_forever()

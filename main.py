@@ -25,7 +25,7 @@ def run_scraper(label, scrape_func, *args, **kwargs):
     switch_platform_delay()
     return jobs
 
-def run():
+def run(on_progress=None):
     """
     Menjalankan seluruh alur scraping:
     1. Inisialisasi browser via Playwright.
@@ -42,30 +42,59 @@ def run():
     # --- Eksekusi Scraper Per Platform ---
     # Setiap fungsi scraper mengembalikan list of dictionaries
 
+    sources = [
+        ("Glints", scrape_glints, (page, "Software Engineer"), {}),
+        ("Tech in Asia", scrape_techinasia, (page,), {}),
+        ("Kalibrr", scrape_kalibrr, (page,), {}),
+        ("Karir", scrape_karir, (page,), {}),
+        ("Loker.id", scrape_loker, (page,), {}),
+        ("Dealls", scrape_dealls, (page,), {}),
+        ("JobLeads", scrape_jobleads, (page,), {}),
+        ("BCA", scrape_bca, (page,), {}),
+        ("BLIBLI", scrape_blibli, (page,), {}),
+        ("Kalbe", scrape_kalbe, (page,), {}),
+        ("RemoteJobs", scrape_remotejobs, (page,), {}),
+        ("GulfTalent", scrape_gulftalent, (page,), {}),
+    ]
+
     print(f"Maximum jobs per source: {MAX_JOBS}")
 
-    all_jobs.extend(run_scraper("Glints", scrape_glints, page, "Software Engineer"))
-    all_jobs.extend(run_scraper("Tech in Asia", scrape_techinasia, page))
-    all_jobs.extend(run_scraper("Kalibrr", scrape_kalibrr, page))
-    all_jobs.extend(run_scraper("Karir", scrape_karir, page))
-    all_jobs.extend(run_scraper("Loker.id", scrape_loker, page))
-    all_jobs.extend(run_scraper("Dealls", scrape_dealls, page))
-    all_jobs.extend(run_scraper("JobLeads", scrape_jobleads, page))
-    all_jobs.extend(run_scraper("BCA", scrape_bca, page))
-    all_jobs.extend(run_scraper("BLIBLI", scrape_blibli, page))
-    all_jobs.extend(run_scraper("Kalbe", scrape_kalbe, page))
-    all_jobs.extend(run_scraper("RemoteJobs", scrape_remotejobs, page))
-    all_jobs.extend(run_scraper("GulfTalent", scrape_gulftalent, page))
+    try:
+        for index, (label, scrape_func, args, kwargs) in enumerate(sources, start=1):
+            if on_progress:
+                on_progress({
+                    "phase": "scraping",
+                    "current_source": label,
+                    "completed_sources": index - 1,
+                    "total_sources": len(sources),
+                    "jobs_collected": len(all_jobs),
+                })
 
-    # Cleanup: Menutup browser setelah semua selesai
-    browser.close()
-    p.stop()
+            try:
+                jobs = run_scraper(label, scrape_func, *args, **kwargs)
+                all_jobs.extend(jobs)
+            except Exception as exc:
+                print(f"[!] {label} failed: {exc}")
+
+            if on_progress:
+                on_progress({
+                    "phase": "scraping",
+                    "current_source": label,
+                    "completed_sources": index,
+                    "total_sources": len(sources),
+                    "jobs_collected": len(all_jobs),
+                })
+    finally:
+        # Cleanup: Menutup browser setelah semua selesai
+        browser.close()
+        p.stop()
 
     # Simpan hasil gabungan ke dalam folder data
     with open("data/jobs_combined.json", "w", encoding="utf-8") as f:
         json.dump(all_jobs, f, indent=2, ensure_ascii=False)
 
     print("[+] Selesai!")
+    return len(all_jobs)
 
 def upload_json_to_api():
     file_path = 'data/jobs_combined.json'
