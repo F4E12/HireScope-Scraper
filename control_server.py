@@ -17,6 +17,7 @@ state = {
     "started_at": None,
     "finished_at": None,
     "error": None,
+    "upload_message": None,
 }
 
 
@@ -43,6 +44,7 @@ def run_job():
         started_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         finished_at=None,
         error=None,
+        upload_message=None,
     )
 
     try:
@@ -53,12 +55,13 @@ def run_job():
         count = run(on_progress=on_progress)
         print(f"[control] scraping finished with {count} jobs; uploading", flush=True)
         update_state(phase="uploading", jobs_collected=count)
-        upload_json_to_api()
+        result = upload_json_to_api()
         print("[control] upload finished; scrape complete", flush=True)
         update_state(
             running=False,
             phase="complete",
             current_source=None,
+            upload_message=result.get("message") if result else None,
             finished_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         )
     except Exception as exc:

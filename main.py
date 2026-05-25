@@ -123,11 +123,14 @@ def upload_json_to_api():
             }
             response = requests.post(api_url, headers=headers, data=data, files=files)
             if response.status_code == 200:
-                print("Upload berhasil:", response.json())
+                result = response.json()
+                print("Upload berhasil:", result)
+                return result
             else:
-                print(f"Upload gagal ({response.status_code}):", response.text)
+                raise RuntimeError(f"Upload gagal ({response.status_code}): {response.text}")
     except Exception as e:
         print(f"Terjadi error: {e}")
+        raise
 
 def switch_platform_delay():
     """
