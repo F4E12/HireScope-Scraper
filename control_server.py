@@ -3,6 +3,7 @@ import os
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
 
 from main import run, upload_json_to_api
 
@@ -18,6 +19,7 @@ state = {
     "finished_at": None,
     "error": None,
     "upload_message": None,
+    "trigger": None,
 }
 
 
@@ -32,8 +34,8 @@ def snapshot():
         return dict(state)
 
 
-def run_job():
-    print("[control] manual scrape requested; starting background job", flush=True)
+def run_job(trigger):
+    print(f"[control] {trigger} scrape requested; starting background job", flush=True)
     update_state(
         running=True,
         phase="starting",
@@ -45,6 +47,7 @@ def run_job():
         finished_at=None,
         error=None,
         upload_message=None,
+        trigger=trigger,
     )
 
     try:
@@ -84,25 +87,27 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path != "/status":
+        if urlparse(self.path).path != "/status":
             self.send_json(404, {"error": "Not found"})
             return
 
         self.send_json(200, snapshot())
 
     def do_POST(self):
-        if self.path != "/scrape":
+        request_url = urlparse(self.path)
+        if request_url.path != "/scrape":
             self.send_json(404, {"error": "Not found"})
             return
 
+        trigger = parse_qs(request_url.query).get("trigger", ["manual"])[0]
         current = snapshot()
         if current["running"]:
-            print("[control] scrape request rejected; job already running", flush=True)
+            print(f"[control] {trigger} scrape request rejected; job already running", flush=True)
             self.send_json(409, {"error": "Scrape already running", "status": current})
             return
 
-        print("[control] accepted manual scrape request", flush=True)
-        thread = threading.Thread(target=run_job, daemon=True)
+        print(f"[control] accepted {trigger} scrape request", flush=True)
+        thread = threading.Thread(target=run_job, args=(trigger,), daemon=True)
         thread.start()
         self.send_json(202, {"success": True, "status": snapshot()})
 
