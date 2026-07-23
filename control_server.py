@@ -2,10 +2,16 @@ import json
 import os
 import threading
 import time
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+from croniter import croniter
+
 from main import run, upload_json_to_api
+
+DEFAULT_SCHEDULE = "0 0 * * *"
+MAX_RUNTIME_MINUTES = int(os.getenv("SCRAPER_MAX_RUNTIME_MINUTES", "180"))
 
 state_lock = threading.Lock()
 state = {
@@ -20,7 +26,14 @@ state = {
     "error": None,
     "upload_message": None,
     "trigger": None,
+    "schedule": None,
+    "next_run_at": None,
 }
+run_counter = 0
+
+
+def iso_utc(epoch=None):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(epoch))
 
 
 def update_state(**updates):
@@ -31,50 +44,126 @@ def update_state(**updates):
 
 def snapshot():
     with state_lock:
-        return dict(state)
+        return {k: v for k, v in state.items() if not k.startswith("_")}
 
 
-def run_job(trigger):
-    print(f"[control] {trigger} scrape requested; starting background job", flush=True)
-    update_state(
-        running=True,
-        phase="starting",
-        current_source=None,
-        completed_sources=0,
-        total_sources=0,
-        jobs_collected=0,
-        started_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        finished_at=None,
-        error=None,
-        upload_message=None,
-        trigger=trigger,
-    )
+def run_update(run_id, **updates):
+    """State update that is ignored when it comes from a stalled, superseded run."""
+    with state_lock:
+        if state.get("_run_id") != run_id:
+            print(f"[control] ignoring update from stalled run #{run_id}: {updates}", flush=True)
+            return
+        state.update(updates)
+    print(f"[control] state update: {updates}", flush=True)
 
+
+def get_schedule():
+    """Read and sanitize the cron schedule; fall back to the default when invalid."""
+    raw = os.getenv("SCRAPER_CRON_SCHEDULE", DEFAULT_SCHEDULE)
+    schedule = raw.replace("\r", "").strip() or DEFAULT_SCHEDULE
+    if not croniter.is_valid(schedule):
+        print(
+            f"[scheduler] INVALID cron schedule {schedule!r} from SCRAPER_CRON_SCHEDULE; "
+            f"falling back to {DEFAULT_SCHEDULE!r}",
+            flush=True,
+        )
+        return DEFAULT_SCHEDULE
+    return schedule
+
+
+def start_run(trigger):
+    """Start a scrape in a background thread.
+
+    Returns the new run id, or None when a scrape is already running and has
+    not exceeded the stall limit yet.
+    """
+    global run_counter
+    with state_lock:
+        if state["running"]:
+            elapsed = time.time() - (state.get("_started_epoch") or 0)
+            if elapsed < MAX_RUNTIME_MINUTES * 60:
+                return None
+            print(
+                f"[control] previous {state['trigger']} run exceeded "
+                f"{MAX_RUNTIME_MINUTES} min; marking it stalled and starting a new run",
+                flush=True,
+            )
+        run_counter += 1
+        run_id = run_counter
+        state.update(
+            running=True,
+            phase="starting",
+            current_source=None,
+            completed_sources=0,
+            total_sources=0,
+            jobs_collected=0,
+            started_at=iso_utc(),
+            finished_at=None,
+            error=None,
+            upload_message=None,
+            trigger=trigger,
+            _run_id=run_id,
+            _started_epoch=time.time(),
+        )
+
+    print(f"[control] {trigger} scrape accepted; starting background job #{run_id}", flush=True)
+    thread = threading.Thread(target=run_job, args=(run_id, trigger), daemon=True)
+    thread.start()
+    return run_id
+
+
+def run_job(run_id, trigger):
     try:
         def on_progress(progress):
             print(f"[control] progress: {progress}", flush=True)
-            update_state(**progress)
+            run_update(run_id, **progress)
 
         count = run(on_progress=on_progress)
         print(f"[control] scraping finished with {count} jobs; uploading", flush=True)
-        update_state(phase="uploading", jobs_collected=count)
+        run_update(run_id, phase="uploading", jobs_collected=count)
         result = upload_json_to_api()
         print("[control] upload finished; scrape complete", flush=True)
-        update_state(
+        run_update(
+            run_id,
             running=False,
             phase="complete",
             current_source=None,
             upload_message=result.get("message") if result else None,
-            finished_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            finished_at=iso_utc(),
         )
     except Exception as exc:
         print(f"[control] scrape failed: {exc}", flush=True)
-        update_state(
+        run_update(
+            run_id,
             running=False,
             phase="error",
             error=str(exc),
-            finished_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            finished_at=iso_utc(),
         )
+
+
+def scheduler_loop():
+    """Replacement for the old cron job: fires scheduled scrapes in-process."""
+    schedule = get_schedule()
+    update_state(schedule=schedule)
+    print(f"[scheduler] scheduled scraper configured: {schedule} (TZ={os.getenv('TZ', 'system')})", flush=True)
+
+    while True:
+        next_dt = croniter(schedule, datetime.now()).get_next(datetime)
+        next_epoch = next_dt.timestamp()
+        update_state(next_run_at=iso_utc(next_epoch))
+        print(f"[scheduler] next scheduled scrape at {next_dt} local time", flush=True)
+
+        while True:
+            remaining = next_epoch - time.time()
+            if remaining <= 0:
+                break
+            time.sleep(min(remaining, 30))
+
+        if start_run("scheduled") is None:
+            print("[scheduler] skipped scheduled scrape: a scrape is already running", flush=True)
+        # Step past the fire time so the same slot is not scheduled twice.
+        time.sleep(1)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -100,15 +189,12 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         trigger = parse_qs(request_url.query).get("trigger", ["manual"])[0]
-        current = snapshot()
-        if current["running"]:
+        if start_run(trigger) is None:
+            current = snapshot()
             print(f"[control] {trigger} scrape request rejected; job already running", flush=True)
             self.send_json(409, {"error": "Scrape already running", "status": current})
             return
 
-        print(f"[control] accepted {trigger} scrape request", flush=True)
-        thread = threading.Thread(target=run_job, args=(trigger,), daemon=True)
-        thread.start()
         self.send_json(202, {"success": True, "status": snapshot()})
 
     def log_message(self, format, *args):
@@ -116,6 +202,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    threading.Thread(target=scheduler_loop, daemon=True).start()
+
     host = os.getenv("SCRAPER_CONTROL_HOST", "0.0.0.0")
     port = int(os.getenv("SCRAPER_CONTROL_PORT", "8080"))
     server = ThreadingHTTPServer((host, port), Handler)
