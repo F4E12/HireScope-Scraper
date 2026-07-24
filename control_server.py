@@ -12,6 +12,8 @@ from main import run, upload_json_to_api
 
 DEFAULT_SCHEDULE = "0 0 * * *"
 MAX_RUNTIME_MINUTES = int(os.getenv("SCRAPER_MAX_RUNTIME_MINUTES", "180"))
+HISTORY_PATH = os.getenv("SCRAPER_HISTORY_PATH", "/app/data/run_history.json")
+MAX_HISTORY = 30
 
 state_lock = threading.Lock()
 state = {
@@ -29,6 +31,7 @@ state = {
     "schedule": None,
     "next_run_at": None,
 }
+history = []
 run_counter = 0
 
 
@@ -44,7 +47,48 @@ def update_state(**updates):
 
 def snapshot():
     with state_lock:
-        return {k: v for k, v in state.items() if not k.startswith("_")}
+        snap = {k: v for k, v in state.items() if not k.startswith("_")}
+        snap["history"] = list(history)
+        return snap
+
+
+def load_history():
+    """Restore past run history from the data volume so it survives restarts."""
+    global history, run_counter
+    try:
+        with open(HISTORY_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        return
+    except Exception as exc:
+        print(f"[control] could not load history: {exc}", flush=True)
+        return
+
+    if isinstance(data, list):
+        with state_lock:
+            history = data[:MAX_HISTORY]
+            if history:
+                run_counter = max(run_counter, max(e.get("id", 0) for e in history))
+        print(f"[control] loaded {len(history)} history entries from {HISTORY_PATH}", flush=True)
+
+
+def record_history(entry):
+    """Prepend a finished run to history, cap it, and persist atomically."""
+    with state_lock:
+        history.insert(0, entry)
+        del history[MAX_HISTORY:]
+        to_persist = list(history)
+
+    try:
+        directory = os.path.dirname(HISTORY_PATH)
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+        tmp_path = f"{HISTORY_PATH}.tmp"
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(to_persist, f, indent=2)
+        os.replace(tmp_path, HISTORY_PATH)
+    except Exception as exc:
+        print(f"[control] could not persist history: {exc}", flush=True)
 
 
 def run_update(run_id, **updates):
@@ -90,6 +134,8 @@ def start_run(trigger):
             )
         run_counter += 1
         run_id = run_counter
+        started_epoch = time.time()
+        started_at = iso_utc(started_epoch)
         state.update(
             running=True,
             phase="starting",
@@ -97,49 +143,87 @@ def start_run(trigger):
             completed_sources=0,
             total_sources=0,
             jobs_collected=0,
-            started_at=iso_utc(),
+            started_at=started_at,
             finished_at=None,
             error=None,
             upload_message=None,
             trigger=trigger,
             _run_id=run_id,
-            _started_epoch=time.time(),
+            _started_epoch=started_epoch,
         )
 
     print(f"[control] {trigger} scrape accepted; starting background job #{run_id}", flush=True)
-    thread = threading.Thread(target=run_job, args=(run_id, trigger), daemon=True)
+    thread = threading.Thread(
+        target=run_job, args=(run_id, trigger, started_at, started_epoch), daemon=True
+    )
     thread.start()
     return run_id
 
 
-def run_job(run_id, trigger):
+def run_job(run_id, trigger, started_at, started_epoch):
+    # Track the latest progress locally so the history entry stays accurate even
+    # if this run gets superseded by the stall watchdog.
+    progress_totals = {"total_sources": 0, "completed_sources": 0, "jobs_collected": 0}
+
     try:
         def on_progress(progress):
             print(f"[control] progress: {progress}", flush=True)
+            for key in progress_totals:
+                if key in progress:
+                    progress_totals[key] = progress[key]
             run_update(run_id, **progress)
 
         count = run(on_progress=on_progress)
+        progress_totals["jobs_collected"] = count
         print(f"[control] scraping finished with {count} jobs; uploading", flush=True)
         run_update(run_id, phase="uploading", jobs_collected=count)
         result = upload_json_to_api()
+        upload_message = result.get("message") if result else None
         print("[control] upload finished; scrape complete", flush=True)
+        finished_epoch = time.time()
         run_update(
             run_id,
             running=False,
             phase="complete",
             current_source=None,
-            upload_message=result.get("message") if result else None,
-            finished_at=iso_utc(),
+            upload_message=upload_message,
+            finished_at=iso_utc(finished_epoch),
         )
+        record_history(build_history_entry(
+            run_id, trigger, started_at, started_epoch, finished_epoch,
+            "complete", progress_totals, upload_message=upload_message,
+        ))
     except Exception as exc:
         print(f"[control] scrape failed: {exc}", flush=True)
+        finished_epoch = time.time()
         run_update(
             run_id,
             running=False,
             phase="error",
             error=str(exc),
-            finished_at=iso_utc(),
+            finished_at=iso_utc(finished_epoch),
         )
+        record_history(build_history_entry(
+            run_id, trigger, started_at, started_epoch, finished_epoch,
+            "error", progress_totals, error=str(exc),
+        ))
+
+
+def build_history_entry(run_id, trigger, started_at, started_epoch, finished_epoch,
+                        status, totals, upload_message=None, error=None):
+    return {
+        "id": run_id,
+        "trigger": trigger,
+        "status": status,
+        "started_at": started_at,
+        "finished_at": iso_utc(finished_epoch),
+        "duration_seconds": max(0, round(finished_epoch - started_epoch)),
+        "jobs_collected": totals["jobs_collected"],
+        "completed_sources": totals["completed_sources"],
+        "total_sources": totals["total_sources"],
+        "upload_message": upload_message,
+        "error": error,
+    }
 
 
 def scheduler_loop():
@@ -202,6 +286,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    load_history()
     threading.Thread(target=scheduler_loop, daemon=True).start()
 
     host = os.getenv("SCRAPER_CONTROL_HOST", "0.0.0.0")
