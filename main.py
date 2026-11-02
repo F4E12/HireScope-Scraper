@@ -1,5 +1,6 @@
 import json
 
+from core.balance import balance_sources
 from core.browser import start_browser
 from scraper.company.bca import scrape_bca
 from scraper.company.blibli import scrape_blibli
@@ -30,13 +31,14 @@ def run(on_progress=None):
     Menjalankan seluruh alur scraping:
     1. Inisialisasi browser via Playwright.
     2. Eksekusi setiap modul scraper platform secara sekuensial.
-    3. Penggabungan hasil ke dalam satu list.
+    3. Penggabungan hasil ke dalam satu list yang diacak merata per situs.
     4. Export data ke format JSON.
     """
 
     # Inisialisasi browser engine
     p, browser, page = start_browser()
     all_jobs = []
+    jobs_by_source = []
 
 
     # --- Eksekusi Scraper Per Platform ---
@@ -73,6 +75,7 @@ def run(on_progress=None):
             try:
                 jobs = run_scraper(label, scrape_func, *args, **kwargs)
                 all_jobs.extend(jobs)
+                jobs_by_source.append(jobs)
             except Exception as exc:
                 print(f"[!] {label} failed: {exc}")
 
@@ -88,6 +91,8 @@ def run(on_progress=None):
         # Cleanup: Menutup browser setelah semua selesai
         browser.close()
         p.stop()
+
+    all_jobs = balance_sources(jobs_by_source)
 
     # Simpan hasil gabungan ke dalam folder data
     with open("data/jobs_combined.json", "w", encoding="utf-8") as f:

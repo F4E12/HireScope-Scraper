@@ -94,6 +94,8 @@ Proyek ini dilengkapi dengan fungsi human_delay() di setiap modul untuk mensimul
 
 ### 📊 Output Data
 
+Hasil gabungan di `data/jobs_combined.json` diacak dan dicampur merata per situs (lihat `core/balance.py`), tanpa ada data yang dibuang. Jalankan tesnya dengan `python -m unittest tests/test_balance.py`.
+
 Hasil scraping dikumpulkan dalam bentuk list objek JSON dengan skema (menyesuaikan platform):
 
     title: Posisi pekerjaan.
