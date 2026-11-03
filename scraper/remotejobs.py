@@ -2,11 +2,13 @@ import random
 import time
 from playwright.sync_api import Page
 
+from core.job_cache import NO_CACHE
+
 def human_delay(min_sec=2, max_sec=4):
     """Jeda simulasi manusia."""
     time.sleep(random.uniform(min_sec, max_sec))
 
-def scrape_remotejobs(page: Page, max_jobs=20):
+def scrape_remotejobs(page: Page, max_jobs=20, cache=NO_CACHE):
     all_results = []
     base_url = "https://www.remotejobs.io"
     # URL target dengan kategori yang sudah ditentukan

@@ -14,6 +14,9 @@ import xml.etree.ElementTree as ET
 import random
 import time
 
+from core.job_cache import NO_CACHE
+from core.waits import wait_for_content
+
 def get_job_urls_from_tia(limit=15):
     """
     Mengambil daftar URL lowongan kerja langsung dari Sitemap Tech in Asia.
@@ -76,7 +79,7 @@ def get_job_urls_from_tia(limit=15):
         print(f"[!] Gagal total memproses sitemap: {e}")
         return []
 
-def scrape_techinasia(page, max_jobs=5):
+def scrape_techinasia(page, max_jobs=5, cache=NO_CACHE):
     """
     Mengambil detail pekerjaan dari Tech in Asia menggunakan Playwright.
 
@@ -100,10 +103,21 @@ def scrape_techinasia(page, max_jobs=5):
             break
             
         print(f"\n[{i+1}] TIA Detail: {url}")
+
+        if cache.is_skipped(url):
+            print("    [SKIP] Lokasi luar negeri (cache)")
+            continue
+        cached = cache.get(url)
+        if cached:
+            all_results.append(cached)
+            found_count += 1
+            print("    Dari cache")
+            continue
+
         try:
             # Menggunakan timeout yang cukup lama karena TIA memiliki banyak konten dinamis
             page.goto(url, wait_until="domcontentloaded", timeout=60000)
-            page.wait_for_timeout(3000)
+            wait_for_content(page, "div[class*='header-content']")
 
             # --- Ekstraksi Lokasi ---
             location = "N/A"
@@ -123,6 +137,7 @@ def scrape_techinasia(page, max_jobs=5):
 
             if not (is_indo or is_remote):
                 print(f"    [SKIP] Lokasi luar negeri: {location}")
+                cache.skip(url)
                 continue
 
             # --- Ekstraksi Data Inti ---
@@ -157,7 +172,7 @@ def scrape_techinasia(page, max_jobs=5):
                     requirements = [l for l in lines if len(l) > 3 and not l.endswith(':')]
 
             # Menyusun data ke dalam dictionary gabungan
-            all_results.append({
+            job_data = {
                 "title": title,
                 "company": company,
                 "location": location,
@@ -167,7 +182,9 @@ def scrape_techinasia(page, max_jobs=5):
                 "link": url,
                 "source": "Tech in Asia",
                 "scraped_at": time.strftime("%Y-%m-%d %H:%M:%S")
-            })
+            }
+            all_results.append(job_data)
+            cache.put(url, job_data)
             
             found_count += 1
             print(f"    OK: {title} @ {company} ({location})")

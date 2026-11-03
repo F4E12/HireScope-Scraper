@@ -13,13 +13,16 @@ import random
 import time
 from playwright.sync_api import Page
 
+from core.job_cache import NO_CACHE
+from core.waits import wait_for_content, wait_for_list
+
 def human_delay(min_sec=2, max_sec=5):
     """
     Memberikan jeda waktu acak untuk mensimulasikan aktivitas browsing manusia.
     """
     time.sleep(random.uniform(min_sec, max_sec))
 
-def scrape_bca(page: Page, max_jobs=5):
+def scrape_bca(page: Page, max_jobs=5, cache=NO_CACHE):
     """
     Fungsi utama untuk mengambil lowongan kerja IT dari Karir BCA.
 
@@ -38,13 +41,13 @@ def scrape_bca(page: Page, max_jobs=5):
     print(f"[*] Membuka Karir BCA IT: {target_url}")
     
     try:
-        page.goto(target_url, wait_until="networkidle")
-        page.wait_for_timeout(3000)
+        page.goto(target_url, wait_until="domcontentloaded")
 
         # --- Tahap 1: Pengumpulan URL ---
         # Selektor kartu lowongan menggunakan class Tailwind yang spesifik
         job_card_selector = "div.relative.shadow-card"
-        page.wait_for_selector(job_card_selector, timeout=10000)
+        if not wait_for_list(page, job_card_selector, timeout_ms=20000):
+            raise RuntimeError("job cards did not appear")
         
         job_cards = page.locator(job_card_selector).all()
         job_links = []
@@ -62,9 +65,16 @@ def scrape_bca(page: Page, max_jobs=5):
         # --- Tahap 2: Ekstraksi Detail ---
         for i, url in enumerate(job_links[:max_jobs]):
             print(f"\n[{i+1}/{max_jobs}] BCA Detail: {url}")
+
+            cached = cache.get(url)
+            if cached:
+                all_results.append(cached)
+                print("    Dari cache")
+                continue
+
             try:
                 page.goto(url, wait_until="domcontentloaded")
-                page.wait_for_timeout(2000)
+                wait_for_content(page, "#requirement")
 
                 # 1. Judul Pekerjaan: Mengincar elemen h1 atau paragrap
                 title = page.locator("h1, p.text-blue-primary-10").first.inner_text().strip()
@@ -95,7 +105,7 @@ def scrape_bca(page: Page, max_jobs=5):
                     experience = exp_loc.inner_text().strip()
 
                 # Menyusun data ke dalam dictionary gabungan
-                all_results.append({
+                job_data = {
                     "title": title,
                     "company": company,
                     "location": ", ".join(locations), 
@@ -104,7 +114,9 @@ def scrape_bca(page: Page, max_jobs=5):
                     "link": url,
                     "source": "Karir BCA",
                     "scraped_at": time.strftime("%Y-%m-%d %H:%M:%S")
-                })
+                }
+                all_results.append(job_data)
+                cache.put(url, job_data)
                 
                 print(f"    OK: {title}")
                 human_delay(3, 6)

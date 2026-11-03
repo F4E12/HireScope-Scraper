@@ -13,13 +13,16 @@ import random
 import time
 from playwright.sync_api import Page
 
+from core.job_cache import NO_CACHE
+from core.waits import wait_for_content, wait_for_list
+
 def human_delay(min_sec=2, max_sec=5):
     """
     Memberikan jeda waktu acak untuk mensimulasikan aktivitas browsing manusia.
     """
     time.sleep(random.uniform(min_sec, max_sec))
 
-def scrape_loker(page: Page, max_jobs=5):
+def scrape_loker(page: Page, max_jobs=5, cache=NO_CACHE):
     """
     Fungsi utama untuk mengambil lowongan kerja IT dari Loker.id.
 
@@ -45,8 +48,8 @@ def scrape_loker(page: Page, max_jobs=5):
         print(f"[*] Membuka Loker.id IT: {start_url}")
 
         try:
-            page.goto(start_url, wait_until="networkidle")
-            page.wait_for_timeout(2000)
+            page.goto(start_url, wait_until="domcontentloaded")
+            wait_for_list(page, "article.card h3")
 
             # Ekstraksi URL: Mencari H3 di dalam kartu, lalu naik ke elemen <a> pembungkusnya
             job_links = page.locator("article.card h3").locator("xpath=./parent::a").all()
@@ -71,9 +74,15 @@ def scrape_loker(page: Page, max_jobs=5):
 
                 print(f"\n[{len(all_results)+1}/{max_jobs}] Loker.id Detail: {url}")
 
+                cached = cache.get(url)
+                if cached:
+                    all_results.append(cached)
+                    print("    Dari cache")
+                    continue
+
                 try:
                     page.goto(url, wait_until="domcontentloaded")
-                    page.wait_for_timeout(2000)
+                    wait_for_content(page, "h1.title")
 
                     # Selektor untuk area informasi grid (Lokasi, Gaji, dll)
                     info_grid = page.locator("div.grid-cols-2, div.grid-cols-1.gap-y-3")
@@ -123,7 +132,7 @@ def scrape_loker(page: Page, max_jobs=5):
                         skills = [s.strip() for s in skill_container.locator(".badge, .badge-small").all_inner_texts() if s.strip()]
 
                     # Menyusun data ke dalam dictionary gabungan
-                    all_results.append({
+                    job_data = {
                         "title": title,
                         "company": company,
                         "location": location,
@@ -137,7 +146,9 @@ def scrape_loker(page: Page, max_jobs=5):
                         "link": url,
                         "source": "Loker.id",
                         "scraped_at": time.strftime("%Y-%m-%d %H:%M:%S")
-                    })
+                    }
+                    all_results.append(job_data)
+                    cache.put(url, job_data)
 
                     print(f"OK: {title} @ {company}")
                     human_delay()

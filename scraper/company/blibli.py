@@ -13,13 +13,16 @@ import random
 import time
 from playwright.sync_api import Page
 
+from core.job_cache import NO_CACHE, card_key
+from core.waits import wait_for_content
+
 def human_delay(min_sec=2, max_sec=5):
     """
     Memberikan jeda waktu acak untuk mensimulasikan aktivitas browsing manusia.
     """
     time.sleep(random.uniform(min_sec, max_sec))
 
-def scrape_blibli(page: Page, max_jobs=5):
+def scrape_blibli(page: Page, max_jobs=5, cache=NO_CACHE):
     """
     Fungsi utama untuk mengambil lowongan kerja IT dari portal karir Blibli.
 
@@ -39,8 +42,7 @@ def scrape_blibli(page: Page, max_jobs=5):
     
     try:
         # --- 1. OPTIMASI REQUEST ---
-        # Mematikan pemuatan aset berat (gambar/font) untuk menghemat kuota dan mempercepat navigasi
-        page.route("**/*.{png,jpg,jpeg,svg,webp,woff,woff2}", lambda route: route.abort())
+        # Gambar dan font sudah diblokir untuk semua situs di core/browser.py
 
         # --- 2. NAVIGASI ---
         page.goto(target_url, wait_until="domcontentloaded", timeout=60000)
@@ -48,7 +50,7 @@ def scrape_blibli(page: Page, max_jobs=5):
         # Menunggu container utama muncul dan melakukan scroll untuk trigger lazy loading
         page.wait_for_selector(".job__card", timeout=20000)
         page.mouse.wheel(0, 1000)
-        page.wait_for_timeout(2000)
+        page.wait_for_timeout(1000)
         
         cards_count = page.locator(".job__card").count()
         print(f"[+] Terdeteksi {cards_count} lowongan. Memproses maksimal {max_jobs} data...")
@@ -61,11 +63,18 @@ def scrape_blibli(page: Page, max_jobs=5):
                 card_title = current_card.locator(".job__title").inner_text().strip()
                 
                 print(f"\n[{i+1}] Memproses Detail: {card_title}")
+
+                key = card_key("blibli", current_card.inner_text())
+                cached = cache.get(key)
+                if cached:
+                    all_results.append(cached)
+                    print("    Dari cache")
+                    continue
                 
                 # Masuk ke halaman detail lowongan
                 current_card.click()
                 page.wait_for_selector(".job-detail__content", timeout=15000)
-                page.wait_for_timeout(1500)
+                wait_for_content(page, ".job-detail__infos .custom-chip", timeout_ms=3000)
 
                 # --- EKSTRAKSI METADATA (LOKASI, TIPE, PENGALAMAN) ---
                 location = None
@@ -119,11 +128,12 @@ def scrape_blibli(page: Page, max_jobs=5):
                     job_data["location"] = location
 
                 all_results.append(job_data)
+                cache.put(key, job_data)
                 print(f"    [OK] Berhasil mengambil data.")
 
                 # Navigasi kembali ke daftar lowongan
                 page.go_back(wait_until="domcontentloaded")
-                page.wait_for_timeout(2000)
+                wait_for_content(page, ".job__card", timeout_ms=10000)
                 human_delay()
 
             except Exception as e:

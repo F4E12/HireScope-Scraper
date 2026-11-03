@@ -15,6 +15,9 @@ import time
 import re
 from playwright.sync_api import Page
 
+from core.job_cache import NO_CACHE
+from core.waits import wait_for_content
+
 def human_delay(min_sec=2, max_sec=5):
     """
     Memberikan jeda waktu acak untuk mensimulasikan aktivitas browsing manusia.
@@ -22,7 +25,7 @@ def human_delay(min_sec=2, max_sec=5):
     """
     time.sleep(random.uniform(min_sec, max_sec))
 
-def scrape_gulftalent(page: Page, max_jobs=10):
+def scrape_gulftalent(page: Page, max_jobs=10, cache=NO_CACHE):
     """
     Fungsi utama untuk scraping lowongan kerja IT dari GulfTalent.
 
@@ -77,9 +80,16 @@ def scrape_gulftalent(page: Page, max_jobs=10):
                     break
                 
                 print(f"    ({len(all_results)+1}/{max_jobs}) Detail: {url}")
+
+                cached = cache.get(url)
+                if cached:
+                    all_results.append(cached)
+                    print("    Dari cache")
+                    continue
+
                 try:
                     page.goto(url, wait_until="domcontentloaded")
-                    page.wait_for_timeout(1500)
+                    wait_for_content(page, "[data-cy='job-title']")
 
                     # Ekstraksi Data Inti menggunakan data-cy attribute (Selektor yang stabil)
                     title = page.locator("[data-cy='job-title']").inner_text().strip()
@@ -124,7 +134,7 @@ def scrape_gulftalent(page: Page, max_jobs=10):
                                     qual_points.append(clean_line)
 
                     # --- Menyusun data ke dalam dictionary gabungan ---
-                    all_results.append({
+                    job_data = {
                         "title": title,
                         "company": company,
                         "location": location,
@@ -133,7 +143,9 @@ def scrape_gulftalent(page: Page, max_jobs=10):
                         "link": url,
                         "source": "GulfTalent",
                         "scraped_at": time.strftime("%Y-%m-%d %H:%M:%S")
-                    })
+                    }
+                    all_results.append(job_data)
+                    cache.put(url, job_data)
                     
                     human_delay(1, 2)
 

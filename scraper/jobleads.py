@@ -11,6 +11,9 @@ import random
 import time
 from playwright.sync_api import Page
 
+from core.job_cache import NO_CACHE
+from core.waits import read_text, wait_for_list, wait_for_text_change
+
 def human_delay(min_sec=1, max_sec=3):
     """
     Menghasilkan jeda waktu acak untuk meniru perilaku manusia.
@@ -19,7 +22,7 @@ def human_delay(min_sec=1, max_sec=3):
     """
     time.sleep(random.uniform(min_sec, max_sec))
 
-def scrape_jobleads(page: Page, max_jobs=10):
+def scrape_jobleads(page: Page, max_jobs=10, cache=NO_CACHE):
     """
     Fungsi utama untuk scraping JobLeads.
     
@@ -40,10 +43,11 @@ def scrape_jobleads(page: Page, max_jobs=10):
         print(f"[*] Membuka JobLeads Page {page_num}: {target_url}")
 
         try:
-            page.goto(target_url, wait_until="networkidle")
+            page.goto(target_url, wait_until="domcontentloaded")
 
             # Menunggu hingga kartu lowongan muncul di DOM
-            page.wait_for_selector("[data-testid^='seo-search-list-job-card-']", timeout=15000)
+            if not wait_for_list(page, "[data-testid^='seo-search-list-job-card-']"):
+                raise RuntimeError("job cards did not appear")
 
             job_cards = page.locator("[data-testid^='seo-search-list-job-card-']").all()
 
@@ -60,14 +64,25 @@ def scrape_jobleads(page: Page, max_jobs=10):
                 try:
                     print(f"[{len(all_results)+1}/{max_jobs}] Mengambil data dari panel preview...")
 
+                    # Link lowongan ada di kartu, jadi cache bisa dicek sebelum mengklik
+                    job_link = card.locator("a[data-testid='search-job-card-link']").get_attribute("href")
+                    full_url = f"{base_url}{job_link}" if job_link and not job_link.startswith("http") else job_link
+                    cached = cache.get(full_url)
+                    if cached:
+                        all_results.append(cached)
+                        print("    Dari cache")
+                        continue
+
+                    # Selektor utama untuk panel detail di sisi kanan
+                    preview_panel = page.locator("[data-testid='job-preview-card']")
+                    previous_title = read_text(preview_panel.locator("h5"))
+
                     # Interaksi: Klik card untuk memicu munculnya preview panel
                     card.scroll_into_view_if_needed()
                     card.click()
 
-                    page.wait_for_timeout(1500)
-
-                    # Selektor utama untuk panel detail di sisi kanan
-                    preview_panel = page.locator("[data-testid='job-preview-card']")
+                    # Lanjut begitu panel berganti ke lowongan yang diklik
+                    wait_for_text_change(page, preview_panel.locator("h5"), previous_title, timeout_ms=3000)
 
                     # Ekstraksi informasi dasar
                     title = preview_panel.locator("h5").first.inner_text().strip()
@@ -117,12 +132,8 @@ def scrape_jobleads(page: Page, max_jobs=10):
                     tools = get_chips_preview("job-card-tools")
                     education = get_chips_preview("job-card-education")
 
-                    # Mengambil link asli lowongan dari card
-                    job_link = card.locator("a[data-testid='search-job-card-link']").get_attribute("href")
-                    full_url = f"{base_url}{job_link}" if job_link and not job_link.startswith("http") else job_link
-
                     # Menyusun data ke dalam dictionary gabungan
-                    all_results.append({
+                    job_data = {
                         "title": title,
                         "company": company,
                         "location": location + "-" + work_setting,
@@ -137,7 +148,9 @@ def scrape_jobleads(page: Page, max_jobs=10):
                         "link": full_url,
                         "source": "JobLeads",
                         "scraped_at": time.strftime("%Y-%m-%d %H:%M:%S")
-                    })
+                    }
+                    all_results.append(job_data)
+                    cache.put(full_url, job_data)
 
                     print(f"    Berhasil mengambil: {title}")
 

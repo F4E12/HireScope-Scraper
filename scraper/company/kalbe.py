@@ -15,13 +15,16 @@ import re
 import time
 from playwright.sync_api import Page
 
+from core.job_cache import NO_CACHE, card_key
+from core.waits import read_text, wait_for_list, wait_for_text_change
+
 def human_delay(min_sec=3, max_sec=6):
     """
     Memberikan jeda waktu acak untuk mensimulasikan aktivitas browsing manusia.
     """
     time.sleep(random.uniform(min_sec, max_sec))
 
-def scrape_kalbe(page: Page, max_jobs=5):
+def scrape_kalbe(page: Page, max_jobs=5, cache=NO_CACHE):
     """
     Fungsi utama untuk mengambil lowongan kerja dari portal Workday Kalbe Farma.
 
@@ -40,13 +43,13 @@ def scrape_kalbe(page: Page, max_jobs=5):
     
     try:
         # --- 1. NAVIGASI ---
-        # Workday menggunakan heavy-client-side rendering, networkidle sangat disarankan
-        page.goto(target_url, wait_until="networkidle", timeout=60000)
-        page.wait_for_timeout(5000)
+        # Workday merender di sisi klien; daftar kartu ditunggu di bawah, bukan networkidle
+        page.goto(target_url, wait_until="domcontentloaded", timeout=60000)
 
         # --- 2. IDENTIFIKASI DAFTAR (SIDEBAR) ---
         job_card_selector = "li.css-1q2dra3"
-        page.wait_for_selector(job_card_selector, timeout=20000)
+        if not wait_for_list(page, job_card_selector, timeout_ms=20000):
+            raise RuntimeError("job cards did not appear")
         
         cards = page.locator(job_card_selector).all()
         print(f"[+] Ditemukan {len(cards)} card lowongan. Memproses...")
@@ -60,13 +63,23 @@ def scrape_kalbe(page: Page, max_jobs=5):
                 title = current_card.locator("[data-automation-id='jobTitle']").inner_text().strip()
                 
                 print(f"\n[{i+1}] Mengambil Detail: {title}")
-                
+
+                key = card_key("kalbe", current_card.inner_text())
+                cached = cache.get(key)
+                if cached:
+                    all_results.append(cached)
+                    print("    Dari cache")
+                    continue
+
+                header = page.locator("[data-automation-id='jobDetails'] [data-automation-id='jobPostingHeader']")
+                previous_title = read_text(header)
+
                 # Klik pada kartu untuk memuat detail di panel sebelah kanan
                 current_card.click()
-                
-                # Tunggu hingga panel detail (jobDetails) muncul secara asinkron
+
+                # Tunggu hingga panel detail (jobDetails) muncul dan berganti ke lowongan ini
                 page.wait_for_selector("[data-automation-id='jobDetails']", timeout=15000)
-                page.wait_for_timeout(2000)
+                wait_for_text_change(page, header, previous_title, timeout_ms=4000)
 
                 detail_panel = page.locator("[data-automation-id='jobDetails']")
 
@@ -102,7 +115,7 @@ def scrape_kalbe(page: Page, max_jobs=5):
                         job_points.append(clean_line)
 
                 # --- Menyusun data ke dalam dictionary gabungan ---
-                all_results.append({
+                job_data = {
                     "title": title,
                     "company": "PT Kalbe Farma Tbk",
                     "location": location,
@@ -112,7 +125,9 @@ def scrape_kalbe(page: Page, max_jobs=5):
                     "link": page.url,
                     "source": "Kalbe Workday",
                     "scraped_at": time.strftime("%Y-%m-%d %H:%M:%S")
-                })
+                }
+                all_results.append(job_data)
+                cache.put(key, job_data)
                 
                 print(f"    [OK] Berhasil: {title} ({location})")
                 human_delay()

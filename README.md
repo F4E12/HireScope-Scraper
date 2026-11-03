@@ -92,6 +92,14 @@ Proyek ini dilengkapi dengan fungsi human_delay() di setiap modul untuk mensimul
 
     Menunggu network idle sebelum melakukan ekstraksi.
 
+### 🚀 Optimasi Kecepatan
+
+- **Cache detail lowongan** (`core/job_cache.py`): lowongan yang sudah di-scrape dalam 7 hari terakhir tidak dibuka lagi; detailnya dipakai ulang dengan `scraped_at` baru. Satu file per situs di `data/cache/`. Atur dengan `SCRAPER_CACHE_DAYS`, matikan dengan `SCRAPER_JOB_CACHE=0`.
+- **Menunggu elemen, bukan jeda tetap** (`core/waits.py`): halaman detail lanjut begitu elemen yang dibutuhkan muncul. Bila tidak muncul, tetap lanjut setelah batas waktu seperti jeda lama.
+- **Memblokir gambar, font, video, dan skrip pelacak** (`core/browser.py`). Matikan dengan `SCRAPER_BLOCK_ASSETS=0` bila sebuah situs bermasalah.
+- **Tanpa jeda 10 detik antar situs**: tiap situs adalah server yang berbeda, jadi jeda itu tidak melindungi apa pun.
+- `human_delay()` tetap dipertahankan di setiap situs agar tidak diblokir.
+
 ### ⚡ Scraping Paralel (Beberapa Container)
 
 `control_server.py` membagi situs ke dirinya sendiri dan ke container worker (`worker_server.py`) yang terdaftar di `SCRAPER_WORKER_URLS`, lalu semuanya berjalan bersamaan, masing-masing dengan browser sendiri. Dengan satu worker, waktu scraping kira-kira menjadi separuh.

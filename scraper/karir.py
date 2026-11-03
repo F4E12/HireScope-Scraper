@@ -13,13 +13,16 @@ import random
 import time
 from playwright.sync_api import Page
 
+from core.job_cache import NO_CACHE, card_key
+from core.waits import read_text, wait_for_list, wait_for_text_change
+
 def human_delay(min_sec=2, max_sec=5):
     """
     Simulasi jeda waktu manusia untuk menghindari rate-limiting.
     """
     time.sleep(random.uniform(min_sec, max_sec))
 
-def scrape_karir(page: Page, max_jobs=5):
+def scrape_karir(page: Page, max_jobs=5, cache=NO_CACHE):
     """
     Fungsi utama untuk mengambil data lowongan kerja dari Karir.com.
 
@@ -39,8 +42,8 @@ def scrape_karir(page: Page, max_jobs=5):
         print(f"[*] Membuka Karir.com: {search_url}")
 
         try:
-            page.goto(search_url, wait_until="networkidle")
-            page.wait_for_timeout(2000)
+            page.goto(search_url, wait_until="domcontentloaded")
+            wait_for_list(page, "div[class*='container']:has(div[class*='info-company-stack'])")
 
             while True:
                 # Selektor untuk kartu lowongan kerja
@@ -54,15 +57,23 @@ def scrape_karir(page: Page, max_jobs=5):
                     current_card = page.locator(job_card_selector).nth(i)
 
                     try:
+                        key = card_key("karir", current_card.inner_text())
+                        cached = cache.get(key)
+                        if cached:
+                            all_results.append(cached)
+                            print("    Dari cache")
+                            continue
+
+                        title_locator = page.locator("#job-header-wrapper p[type='Heading4']")
+                        previous_title = read_text(title_locator)
+
                         # Interaksi: Scroll dan klik kartu untuk memuat detail di sisi kanan/halaman baru
                         current_card.scroll_into_view_if_needed()
-                        page.wait_for_timeout(500)
-
                         current_card.click(timeout=10000)
 
-                        # Menunggu hingga panel detail termuat sepenuhnya
+                        # Menunggu hingga panel detail berganti ke lowongan yang diklik
                         page.wait_for_selector("#job-header-wrapper", timeout=10000)
-                        page.wait_for_timeout(1000)
+                        wait_for_text_change(page, title_locator, previous_title, timeout_ms=3000)
 
                         detail_panel = page.locator("#job-header-wrapper")
 
@@ -110,6 +121,7 @@ def scrape_karir(page: Page, max_jobs=5):
 
                         print(f"OK: {title} @ {company}")
                         all_results.append(job_data)
+                        cache.put(key, job_data)
 
                         human_delay(2, 4)
 
@@ -118,6 +130,10 @@ def scrape_karir(page: Page, max_jobs=5):
 
                 # --- Logika Navigasi Halaman (Pagination) ---
                 active_page = page.locator("div.pagination div[aria-current='true']")
+                # Tanpa pagination berarti hanya satu halaman. Dulu ini menunggu 30 detik
+                # sampai inner_text() gagal.
+                if active_page.count() == 0:
+                    break
                 next_page_number = str(int(active_page.inner_text()) + 1)
 
                 next_button = page.locator(f"div.pagination div:text('{next_page_number}')")

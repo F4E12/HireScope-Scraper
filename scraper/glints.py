@@ -1,12 +1,15 @@
 import random
 import time
 
+from core.job_cache import NO_CACHE
+from core.waits import wait_for_content, wait_for_list
+
 def human_delay(min_sec=3, max_sec=6):
     """Memberikan jeda acak agar tidak terdeteksi sebagai bot."""
     delay = random.uniform(min_sec, max_sec)
     time.sleep(delay)
 
-def scrape_glints(page, keyword="software engineer", max_jobs=5):
+def scrape_glints(page, keyword="software engineer", max_jobs=5, cache=NO_CACHE):
     all_results = []
     base_url = "https://glints.com"
     search_url = f"{base_url}/id/opportunities/jobs/explore?keyword={keyword}"
@@ -14,10 +17,10 @@ def scrape_glints(page, keyword="software engineer", max_jobs=5):
     print(f"[*] Membuka halaman pencarian: {keyword}")
     
     try:
-        page.goto(search_url, wait_until="networkidle")
+        page.goto(search_url, wait_until="domcontentloaded")
         
         # Tunggu daftar job muncul
-        page.wait_for_selector("h2 a", timeout=15000)
+        wait_for_list(page, "h2 a")
         
         job_links = page.locator("h2 a").all()
         job_urls = []
@@ -31,12 +34,18 @@ def scrape_glints(page, keyword="software engineer", max_jobs=5):
 
         for i, url in enumerate(job_urls[:max_jobs]):
             print(f"\n[{i+1}/{max_jobs}] Scraping: {url}")
-            
+
+            cached = cache.get(url)
+            if cached:
+                all_results.append(cached)
+                print("    Dari cache")
+                continue
+
             try:
                 page.goto(url, wait_until="domcontentloaded")
-                
-                # Beri waktu ekstra agar konten dinamis (React) selesai render
-                page.wait_for_timeout(3000) 
+
+                # Lanjut begitu judul tampil, bukan menunggu 3 detik tetap
+                wait_for_content(page, "h1") 
 
                 # 1. JUDUL & PERUSAHAAN
                 title = page.locator("h1").first.inner_text() if page.locator("h1").count() > 0 else "N/A"
@@ -87,6 +96,7 @@ def scrape_glints(page, keyword="software engineer", max_jobs=5):
                 
                 print(f"    Berhasil: {title} @ {company}")
                 all_results.append(job_data)
+                cache.put(url, job_data)
 
                 # Delay antar job detail (Rate Limiting)
                 human_delay()

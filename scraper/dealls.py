@@ -13,6 +13,9 @@ import random
 import time
 from playwright.sync_api import Page
 
+from core.job_cache import NO_CACHE
+from core.waits import wait_for_content, wait_for_count_above, wait_for_list
+
 def human_delay(min_sec=3, max_sec=6):
     """
     Memberikan jeda acak untuk mensimulasikan waktu baca manusia dan 
@@ -20,7 +23,7 @@ def human_delay(min_sec=3, max_sec=6):
     """
     time.sleep(random.uniform(min_sec, max_sec))
 
-def scrape_dealls(page: Page, keyword="Software developer", max_jobs=5):
+def scrape_dealls(page: Page, keyword="Software developer", max_jobs=5, cache=NO_CACHE):
     """
     Fungsi utama untuk mengambil data lowongan dari Dealls.
 
@@ -40,8 +43,8 @@ def scrape_dealls(page: Page, keyword="Software developer", max_jobs=5):
     print(f"[*] Membuka Dealls Search: {search_url}")
 
     try:
-        page.goto(search_url, wait_until="networkidle")
-        page.wait_for_timeout(3000)
+        page.goto(search_url, wait_until="domcontentloaded")
+        wait_for_list(page, "a[data-index][href*='/loker/']")
         
         # Selektor link lowongan: Menghindari link 'applied' atau 'saved' agar tidak duplikat/salah ambil
         job_selector = "a[data-index][href*='/loker/']:not([href*='/applied']):not([href*='/saved'])"
@@ -70,10 +73,11 @@ def scrape_dealls(page: Page, keyword="Software developer", max_jobs=5):
             load_more = page.locator("button:has(span:has-text('Lebih Banyak'))")
 
             if load_more.count() > 0:
+                before = page.locator(job_selector).count()
                 load_more.first.scroll_into_view_if_needed()
-                page.wait_for_timeout(1000)
                 load_more.first.click(force=True)
-                page.wait_for_timeout(3000)
+                if not wait_for_count_above(page, job_selector, before):
+                    break
                 human_delay(2,4)
             else:
                 break
@@ -88,9 +92,15 @@ def scrape_dealls(page: Page, keyword="Software developer", max_jobs=5):
 
             print(f"\n[{i+1}/{len(job_urls)}] Dealls Detail: {url}")
 
+            cached = cache.get(url)
+            if cached:
+                all_results.append(cached)
+                print("    Dari cache")
+                continue
+
             try:
                 page.goto(url, wait_until="domcontentloaded")
-                page.wait_for_timeout(3000)
+                wait_for_content(page, "#job-header h1")
 
                 header = page.locator("#job-header")
 
@@ -131,7 +141,7 @@ def scrape_dealls(page: Page, keyword="Software developer", max_jobs=5):
                 requirements = get_section_list("Requirements")
 
                 # Menyusun data ke dalam dictionary gabungan
-                all_results.append({
+                job_data = {
                     "title": title,
                     "company": company,
                     "location": location,
@@ -142,7 +152,9 @@ def scrape_dealls(page: Page, keyword="Software developer", max_jobs=5):
                     "link": url,
                     "source": "Dealls",
                     "scraped_at": time.strftime("%Y-%m-%d %H:%M:%S")
-                })
+                }
+                all_results.append(job_data)
+                cache.put(url, job_data)
 
                 print(f"OK: {title} @ {company}")
                 human_delay(3,5)

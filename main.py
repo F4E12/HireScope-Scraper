@@ -2,6 +2,7 @@ import json
 
 from core.balance import balance_sources
 from core.browser import start_browser
+from core.job_cache import NO_CACHE, JobCache, cache_path, clean_url
 from core.parallel import run_parallel
 from core.sharding import load_durations, save_durations
 from scraper.company.bca import scrape_bca
@@ -23,6 +24,13 @@ import requests
 MAX_JOBS = int(os.getenv("SCRAPER_MAX_JOBS", "1000000"))
 MAX_RUNTIME_MINUTES = int(os.getenv("SCRAPER_MAX_RUNTIME_MINUTES", "180"))
 DURATIONS_PATH = os.getenv("SCRAPER_DURATIONS_PATH", "data/source_durations.json")
+
+# Detail lowongan yang sudah pernah di-scrape dipakai ulang selama CACHE_DAYS
+# hari. Satu file per situs, jadi container mana pun yang men-scrape situs itu
+# bisa memakainya lewat volume bersama. SCRAPER_JOB_CACHE=0 mematikannya.
+CACHE_ENABLED = os.getenv("SCRAPER_JOB_CACHE", "1") != "0"
+CACHE_DIR = os.getenv("SCRAPER_CACHE_DIR", "data/cache")
+CACHE_DAYS = int(os.getenv("SCRAPER_CACHE_DAYS", "7"))
 
 # Worker container lain yang ikut men-scrape, dipisah koma. Kosong = semua situs
 # di-scrape di container ini secara berurutan, seperti sebelumnya.
@@ -50,9 +58,7 @@ SOURCES = {
 
 def run_scraper(label, scrape_func, *args, **kwargs):
     print(f"--- Scraping {label} ---")
-    jobs = scrape_func(*args, max_jobs=MAX_JOBS, **kwargs)
-    switch_platform_delay()
-    return jobs
+    return scrape_func(*args, max_jobs=MAX_JOBS, **kwargs)
 
 def scrape_sources(labels, on_event=None):
     """
@@ -79,15 +85,25 @@ def scrape_sources(labels, on_event=None):
                 on_event({"event": "start", "source": label})
             started = time.time()
             jobs = []
+            cache = JobCache(cache_path(CACHE_DIR, label), max_age_days=CACHE_DAYS) if CACHE_ENABLED else NO_CACHE
             try:
                 scrape_func, args = SOURCES[label]
-                result = run_scraper(label, scrape_func, page, *args)
+                result = run_scraper(label, scrape_func, page, *args, cache=cache)
                 if not isinstance(result, list):
                     raise TypeError(f"scraper returned {type(result).__name__}, not a list")
                 jobs = result
+                for job in jobs:
+                    if isinstance(job, dict) and job.get("link"):
+                        job["link"] = clean_url(job["link"])
                 batches.append(jobs)
             except Exception as exc:
                 print(f"[!] {label} failed: {exc}")
+            try:
+                cache.save()
+            except OSError as exc:
+                print(f"[!] could not save {label} cache: {exc}")
+            if cache.hits or cache.misses:
+                print(f"[cache] {label}: {cache.hits} reused, {cache.misses} scraped")
             durations[label] = max(1, round(time.time() - started))
             if on_event:
                 on_event({"event": "done", "source": label, "jobs": len(jobs)})
@@ -170,14 +186,6 @@ def upload_json_to_api():
         print(f"Terjadi error: {e}")
         raise
 
-def switch_platform_delay():
-    """
-    Memberikan jeda waktu saat berpindah platform.
-    Berguna untuk menghindari deteksi pola bot yang terlalu cepat 
-    saat mengakses domain yang berbeda.
-    """
-    print("\n--- Switch Platform Delay ---")
-    time.sleep(10)
 
 if __name__ == "__main__":
     run()

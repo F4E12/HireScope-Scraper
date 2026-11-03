@@ -12,6 +12,9 @@ Strategi:
 import random
 import time
 
+from core.job_cache import NO_CACHE
+from core.waits import wait_for_content, wait_for_count_above, wait_for_list
+
 def human_delay(min_sec=3, max_sec=6):
     """
     Memberikan jeda acak untuk menghindari deteksi bot.
@@ -19,7 +22,7 @@ def human_delay(min_sec=3, max_sec=6):
     """
     time.sleep(random.uniform(min_sec, max_sec))
 
-def scrape_kalibrr(page, max_jobs=5):
+def scrape_kalibrr(page, max_jobs=5, cache=NO_CACHE):
     """
     Fungsi utama untuk scraping lowongan IT di Kalibrr.
 
@@ -39,7 +42,8 @@ def scrape_kalibrr(page, max_jobs=5):
 
 
     try:
-        page.goto(start_url, wait_until="networkidle")
+        page.goto(start_url, wait_until="domcontentloaded")
+        wait_for_list(page, "a[itemprop='name']")
         
         # --- Tahap 1: Loading Data ---
         # Klik tombol 'Load more' beberapa kali untuk memperbanyak daftar kartu lowongan
@@ -51,8 +55,9 @@ def scrape_kalibrr(page, max_jobs=5):
             
             if load_more_button.is_visible():
                 load_more_button.scroll_into_view_if_needed()
+                before = page.locator("a[itemprop='name']").count()
                 load_more_button.click()
-                page.wait_for_timeout(2000) 
+                wait_for_count_above(page, "a[itemprop='name']", before) 
                 # Simulasi scroll setelah klik untuk memicu lazy loading gambar/elemen
                 page.mouse.wheel(0, 1000)
             else:
@@ -74,9 +79,19 @@ def scrape_kalibrr(page, max_jobs=5):
         # --- Tahap 2: Detail Extraction ---
         for i, url in enumerate(job_urls[:max_jobs]):
             print(f"\n[{i+1}/{max_jobs}] Kalibrr Detail: {url}")
+
+            if cache.is_skipped(url):
+                print("    [SKIP] Luar negeri (cache)")
+                continue
+            cached = cache.get(url)
+            if cached:
+                all_results.append(cached)
+                print("    Dari cache")
+                continue
+
             try:
                 page.goto(url, wait_until="domcontentloaded")
-                page.wait_for_timeout(2000)
+                wait_for_content(page, "h1[itemprop='title']")
                 
                 # Ekstraksi Lokasi & Validasi wilayah
                 location = "N/A"
@@ -87,6 +102,7 @@ def scrape_kalibrr(page, max_jobs=5):
                 # Filter: Hanya mengambil lowongan di Indonesia atau Remote
                 if "indonesia" not in location.lower() and not any(city in location.lower() for city in ["jakarta", "tangerang", "surabaya", "remote"]):
                      print(f"    [SKIP] Luar negeri: {location}")
+                     cache.skip(url)
                      continue
 
                 # Ekstraksi menggunakan atribut itemprop
@@ -109,7 +125,7 @@ def scrape_kalibrr(page, max_jobs=5):
                     education = edu_loc.inner_text().strip()
 
                 # Menyusun data ke dalam dictionary gabungan
-                all_results.append({
+                job_data = {
                     "title": title,
                     "company": company,
                     "location": location,
@@ -120,7 +136,9 @@ def scrape_kalibrr(page, max_jobs=5):
                     "link": url,
                     "source": "Kalibrr",
                     "scraped_at": time.strftime("%Y-%m-%d %H:%M:%S")
-                })
+                }
+                all_results.append(job_data)
+                cache.put(url, job_data)
                 
                 print(f"    Berhasil: {title} @ {company}")
                 human_delay(4, 7)
