@@ -92,9 +92,18 @@ Proyek ini dilengkapi dengan fungsi human_delay() di setiap modul untuk mensimul
 
     Menunggu network idle sebelum melakukan ekstraksi.
 
+### ⚡ Scraping Paralel (Beberapa Container)
+
+`control_server.py` membagi situs ke dirinya sendiri dan ke container worker (`worker_server.py`) yang terdaftar di `SCRAPER_WORKER_URLS`, lalu semuanya berjalan bersamaan, masing-masing dengan browser sendiri. Dengan satu worker, waktu scraping kira-kira menjadi separuh.
+
+- Pembagian situs diseimbangkan menurut lama scraping tiap situs pada run sebelumnya (`data/source_durations.json`). Run pertama membagi menurut jumlah situs.
+- Satu situs selalu di-scrape oleh satu container saja, jadi tiap situs tetap hanya melihat satu browser.
+- Bila worker mati, sibuk, atau gagal, situsnya di-scrape ulang di container utama sehingga data tetap lengkap.
+- Untuk menambah worker, salin service `scraper-worker` di `docker-compose.yml` dengan nama baru dan tambahkan URL-nya ke `SCRAPER_WORKER_URLS` (dipisah koma). Kosongkan variabel itu untuk kembali ke satu container.
+
 ### 📊 Output Data
 
-Hasil gabungan di `data/jobs_combined.json` diacak dan dicampur merata per situs (lihat `core/balance.py`), tanpa ada data yang dibuang. Jalankan tesnya dengan `python -m unittest tests/test_balance.py`.
+Hasil gabungan di `data/jobs_combined.json` diacak dan dicampur merata per situs (lihat `core/balance.py`), tanpa ada data yang dibuang. Jalankan semua tes dengan `python -m unittest discover -s tests -t .`.
 
 Hasil scraping dikumpulkan dalam bentuk list objek JSON dengan skema (menyesuaikan platform):
 

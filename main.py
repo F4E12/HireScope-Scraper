@@ -2,6 +2,8 @@ import json
 
 from core.balance import balance_sources
 from core.browser import start_browser
+from core.parallel import run_parallel
+from core.sharding import load_durations, save_durations
 from scraper.company.bca import scrape_bca
 from scraper.company.blibli import scrape_blibli
 from scraper.company.kalbe import scrape_kalbe
@@ -19,6 +21,32 @@ import os
 import requests
 
 MAX_JOBS = int(os.getenv("SCRAPER_MAX_JOBS", "1000000"))
+MAX_RUNTIME_MINUTES = int(os.getenv("SCRAPER_MAX_RUNTIME_MINUTES", "180"))
+DURATIONS_PATH = os.getenv("SCRAPER_DURATIONS_PATH", "data/source_durations.json")
+
+# Worker container lain yang ikut men-scrape, dipisah koma. Kosong = semua situs
+# di-scrape di container ini secara berurutan, seperti sebelumnya.
+WORKER_URLS = [
+    url.strip().rstrip("/")
+    for url in os.getenv("SCRAPER_WORKER_URLS", "").split(",")
+    if url.strip()
+]
+
+# Nama situs -> (fungsi scraper, argumen setelah page).
+SOURCES = {
+    "Glints": (scrape_glints, ("Software Engineer",)),
+    "Tech in Asia": (scrape_techinasia, ()),
+    "Kalibrr": (scrape_kalibrr, ()),
+    "Karir": (scrape_karir, ()),
+    "Loker.id": (scrape_loker, ()),
+    "Dealls": (scrape_dealls, ()),
+    "JobLeads": (scrape_jobleads, ()),
+    "BCA": (scrape_bca, ()),
+    "BLIBLI": (scrape_blibli, ()),
+    "Kalbe": (scrape_kalbe, ()),
+    "RemoteJobs": (scrape_remotejobs, ()),
+    "GulfTalent": (scrape_gulftalent, ()),
+}
 
 def run_scraper(label, scrape_func, *args, **kwargs):
     print(f"--- Scraping {label} ---")
@@ -26,71 +54,76 @@ def run_scraper(label, scrape_func, *args, **kwargs):
     switch_platform_delay()
     return jobs
 
-def run(on_progress=None):
+def scrape_sources(labels, on_event=None):
     """
-    Menjalankan seluruh alur scraping:
-    1. Inisialisasi browser via Playwright.
-    2. Eksekusi setiap modul scraper platform secara sekuensial.
-    3. Penggabungan hasil ke dalam satu list yang diacak merata per situs.
-    4. Export data ke format JSON.
-    """
+    Men-scrape situs yang diberikan secara berurutan dengan satu browser.
+    Dipakai oleh control server maupun container worker.
 
-    # Inisialisasi browser engine
+    Args:
+        labels (list[str]): Nama situs dari SOURCES.
+        on_event (callable): Menerima {"event": "start"|"done", "source", "jobs"}.
+
+    Returns:
+        tuple[list[list[dict]], dict[str, int]]: Hasil per situs dan lama scraping per situs (detik).
+    """
+    if not labels:
+        return [], {}
+
     p, browser, page = start_browser()
-    all_jobs = []
-    jobs_by_source = []
-
-
-    # --- Eksekusi Scraper Per Platform ---
-    # Setiap fungsi scraper mengembalikan list of dictionaries
-
-    sources = [
-        ("Glints", scrape_glints, (page, "Software Engineer"), {}),
-        ("Tech in Asia", scrape_techinasia, (page,), {}),
-        ("Kalibrr", scrape_kalibrr, (page,), {}),
-        ("Karir", scrape_karir, (page,), {}),
-        ("Loker.id", scrape_loker, (page,), {}),
-        ("Dealls", scrape_dealls, (page,), {}),
-        ("JobLeads", scrape_jobleads, (page,), {}),
-        ("BCA", scrape_bca, (page,), {}),
-        ("BLIBLI", scrape_blibli, (page,), {}),
-        ("Kalbe", scrape_kalbe, (page,), {}),
-        ("RemoteJobs", scrape_remotejobs, (page,), {}),
-        ("GulfTalent", scrape_gulftalent, (page,), {}),
-    ]
-
-    print(f"Maximum jobs per source: {MAX_JOBS}")
+    batches = []
+    durations = {}
 
     try:
-        for index, (label, scrape_func, args, kwargs) in enumerate(sources, start=1):
-            if on_progress:
-                on_progress({
-                    "phase": "scraping",
-                    "current_source": label,
-                    "completed_sources": index - 1,
-                    "total_sources": len(sources),
-                    "jobs_collected": len(all_jobs),
-                })
-
+        for label in labels:
+            if on_event:
+                on_event({"event": "start", "source": label})
+            started = time.time()
+            jobs = []
             try:
-                jobs = run_scraper(label, scrape_func, *args, **kwargs)
-                all_jobs.extend(jobs)
-                jobs_by_source.append(jobs)
+                scrape_func, args = SOURCES[label]
+                result = run_scraper(label, scrape_func, page, *args)
+                if not isinstance(result, list):
+                    raise TypeError(f"scraper returned {type(result).__name__}, not a list")
+                jobs = result
+                batches.append(jobs)
             except Exception as exc:
                 print(f"[!] {label} failed: {exc}")
-
-            if on_progress:
-                on_progress({
-                    "phase": "scraping",
-                    "current_source": label,
-                    "completed_sources": index,
-                    "total_sources": len(sources),
-                    "jobs_collected": len(all_jobs),
-                })
+            durations[label] = max(1, round(time.time() - started))
+            if on_event:
+                on_event({"event": "done", "source": label, "jobs": len(jobs)})
     finally:
         # Cleanup: Menutup browser setelah semua selesai
         browser.close()
         p.stop()
+
+    return batches, durations
+
+def run(on_progress=None):
+    """
+    Menjalankan seluruh alur scraping:
+    1. Membagi situs ke container ini dan ke worker (SCRAPER_WORKER_URLS),
+       seimbang menurut lama scraping tiap situs pada run sebelumnya.
+    2. Semua shard berjalan bersamaan, masing-masing dengan browser sendiri.
+    3. Penggabungan hasil ke dalam satu list yang diacak merata per situs.
+    4. Export data ke format JSON.
+    """
+    print(f"Maximum jobs per source: {MAX_JOBS}")
+    print(f"Workers: {WORKER_URLS or 'none (single container)'}")
+
+    previous = load_durations(DURATIONS_PATH)
+    jobs_by_source, durations = run_parallel(
+        list(SOURCES),
+        WORKER_URLS,
+        scrape_sources,
+        previous,
+        on_progress=on_progress,
+        timeout_seconds=MAX_RUNTIME_MINUTES * 60,
+    )
+
+    try:
+        save_durations(DURATIONS_PATH, durations, previous)
+    except OSError as exc:
+        print(f"[!] could not save source durations: {exc}")
 
     all_jobs = balance_sources(jobs_by_source)
 
